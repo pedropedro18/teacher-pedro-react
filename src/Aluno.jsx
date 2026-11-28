@@ -55,7 +55,7 @@ const ouvir = (texto) => {
   speechSynthesis.speak(u);
 };
 
-// Extrai o id (e o tempo de início) de um link do YouTube
+// Extrai o id, o tempo de início (t / start) e o tempo de fim (end) de um link do YouTube
 const lerYoutube = (url) => {
   try {
     const u = new URL(url);
@@ -71,7 +71,8 @@ const lerYoutube = (url) => {
     }
     if (!id) return null;
     const start = parseInt(u.searchParams.get("t") || u.searchParams.get("start") || "0", 10) || 0;
-    return { id, start };
+    const end = parseInt(u.searchParams.get("end") || "0", 10) || 0;
+    return { id, start, end };
   } catch {
     return null;
   }
@@ -94,20 +95,51 @@ function carregarYTApi() {
   return window.__ytPromise;
 }
 
-// Vídeo dentro do site. Quando acaba, tapa o leitor (sem sugestões de outros vídeos)
+// Vídeo dentro do site. Pára antes do fim e tapa o leitor (sem sugestões de outros vídeos)
 function VideoEmbed({ url, titulo }) {
   const yt = lerYoutube(url);
   const caixa = useRef(null);
   const player = useRef(null);
+  const vigia = useRef(null);
   const [terminou, setTerminou] = useState(false);
 
   const idVideo = yt ? yt.id : null;
   const inicio = yt ? yt.start : 0;
+  const fim = yt ? yt.end : 0;
 
   useEffect(() => {
     if (!idVideo || !caixa.current) return;
     let morto = false;
     setTerminou(false);
+
+    const pararVigia = () => {
+      if (vigia.current) {
+        clearInterval(vigia.current);
+        vigia.current = null;
+      }
+    };
+
+    const acabar = () => {
+      pararVigia();
+      try {
+        player.current.pauseVideo();
+      } catch {}
+      setTerminou(true);
+    };
+
+    const iniciarVigia = () => {
+      pararVigia();
+      vigia.current = setInterval(() => {
+        try {
+          const p = player.current;
+          if (!p || !p.getDuration) return;
+          const dur = p.getDuration();
+          const t = p.getCurrentTime();
+          const limite = fim > 0 ? fim : dur - 1.5;
+          if (dur > 0 && t >= limite) acabar();
+        } catch {}
+      }, 400);
+    };
 
     carregarYTApi().then((YT) => {
       if (morto || !caixa.current) return;
@@ -127,12 +159,8 @@ function VideoEmbed({ url, titulo }) {
         },
         events: {
           onStateChange: (e) => {
-            if (e.data === YT.PlayerState.ENDED) {
-              try {
-                e.target.stopVideo();
-              } catch {}
-              setTerminou(true);
-            }
+            if (e.data === YT.PlayerState.PLAYING) iniciarVigia();
+            if (e.data === YT.PlayerState.ENDED) acabar();
           },
         },
       });
@@ -140,12 +168,13 @@ function VideoEmbed({ url, titulo }) {
 
     return () => {
       morto = true;
+      pararVigia();
       try {
         player.current && player.current.destroy();
       } catch {}
       player.current = null;
     };
-  }, [idVideo, inicio]);
+  }, [idVideo, inicio, fim]);
 
   const verOutraVez = () => {
     setTerminou(false);
