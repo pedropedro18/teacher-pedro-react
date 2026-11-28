@@ -60,17 +60,22 @@ export default function Aluno() {
   const [password, setPassword] = useState("");
   const [erro, setErro] = useState("");
   const [aluno, setAluno] = useState(null);
+  const [token, setToken] = useState("");
   const [materiais, setMateriais] = useState([]);
   const [erroMateriais, setErroMateriais] = useState("");
 
-  // Carrega os materiais do aluno depois do login
+  // Carrega os materiais do aluno depois do login (usa o token do aluno)
   useEffect(() => {
     if (!aluno) return;
-    const nome = (aluno.nome || aluno.aluno || "").trim().toLowerCase();
-    if (!nome) return;
+    if (!token) {
+      setErroMateriais("Sessão sem token. Tenta entrar de novo.");
+      return;
+    }
 
     setErroMateriais("");
-    fetch(`/api/materiais?aluno=${encodeURIComponent(nome)}`)
+    fetch("/api/materiais/aluno", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
       .then(async (r) => {
         if (!r.ok) throw new Error("Erro " + r.status);
         return r.json();
@@ -79,9 +84,9 @@ export default function Aluno() {
       .catch((e) => {
         console.error(e);
         setMateriais([]);
-        setErroMateriais("Não foi possível carregar os materiais.");
+        setErroMateriais("Não foi possível carregar os materiais. (" + e.message + ")");
       });
-  }, [aluno]);
+  }, [aluno, token]);
 
   const entrar = async () => {
     setErro("");
@@ -100,6 +105,8 @@ export default function Aluno() {
         );
         return;
       }
+      console.log("login data:", data);
+      setToken(data.token || data.aluno?.token || "");
       setAluno(data.aluno || data);
     } catch (e) {
       console.error(e);
@@ -144,11 +151,26 @@ export default function Aluno() {
         {erroMateriais && <p style={{ color: "red" }}>{erroMateriais}</p>}
         {!erroMateriais && materiais.length === 0 && <p>Ainda não tens materiais.</p>}
         {materiais.map((m) => (
-          <p key={m.id}>
-            <a href={m.link} target="_blank" rel="noreferrer">
-              {m.titulo}
-            </a>
-          </p>
+          <div key={m.id} style={{ marginBottom: 12 }}>
+            <h4>
+              {m.titulo} {m.nivel ? `(${m.nivel})` : ""}
+            </h4>
+            {m.descricao && <p>{m.descricao}</p>}
+            {m.link_pdf && (
+              <p>
+                <a href={m.link_pdf} target="_blank" rel="noreferrer">
+                  Abrir PDF
+                </a>
+              </p>
+            )}
+            {m.link_video && (
+              <p>
+                <a href={m.link_video} target="_blank" rel="noreferrer">
+                  Ver vídeo
+                </a>
+              </p>
+            )}
+          </div>
         ))}
       </section>
 
