@@ -1,7 +1,7 @@
 import './Chat.css';
 import './App.css';
 import { Routes, Route, Navigate } from 'react-router-dom';
-
+import Materiais from './Materiais';
 import Header from './header';
 import Chat from './Chat';
 import Admin from './pages/Admin';
@@ -36,11 +36,14 @@ function App() {
         <Route path="/suporte" element={<Suporte />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
+        <Route path="/materiais" element={<Materiais />} />
         {/* Redirecionamentos das rotas antigas */}
         <Route path="/exercicios-ingles" element={<Navigate to="/exercicios" replace />} />
         <Route path="/exercicios-temas" element={<Navigate to="/temas" replace />} />
         <Route path="/contacto" element={<Navigate to="/suporte" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
+        
+
       </Routes>
       <Chat />
     </>
