@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import AgendaAluno from "./AgendaAluno";
 
 const ORDEM = ["A1", "A2", "B1", "B2", "C1", "C2"];
@@ -60,6 +60,28 @@ export default function Aluno() {
   const [password, setPassword] = useState("");
   const [erro, setErro] = useState("");
   const [aluno, setAluno] = useState(null);
+  const [materiais, setMateriais] = useState([]);
+  const [erroMateriais, setErroMateriais] = useState("");
+
+  // Carrega os materiais do aluno depois do login
+  useEffect(() => {
+    if (!aluno) return;
+    const nome = (aluno.nome || aluno.aluno || "").trim().toLowerCase();
+    if (!nome) return;
+
+    setErroMateriais("");
+    fetch(`/api/materiais?aluno=${encodeURIComponent(nome)}`)
+      .then(async (r) => {
+        if (!r.ok) throw new Error("Erro " + r.status);
+        return r.json();
+      })
+      .then((d) => setMateriais(Array.isArray(d) ? d : []))
+      .catch((e) => {
+        console.error(e);
+        setMateriais([]);
+        setErroMateriais("Não foi possível carregar os materiais.");
+      });
+  }, [aluno]);
 
   const entrar = async () => {
     setErro("");
@@ -72,7 +94,10 @@ export default function Aluno() {
       const data = await res.json();
       if (!res.ok) {
         console.log("login status:", res.status, data);
-setErro((data.erro || data.error || data.message || "Email ou palavra-passe inválidos.") + " (" + res.status + ")");
+        setErro(
+          (data.erro || data.error || data.message || "Email ou palavra-passe inválidos.") +
+            " (" + res.status + ")"
+        );
         return;
       }
       setAluno(data.aluno || data);
@@ -113,6 +138,20 @@ setErro((data.erro || data.error || data.message || "Email ou palavra-passe inv�
     <div style={{ padding: 20 }}>
       <h2>Olá, {nomeAluno}!</h2>
       <AgendaAluno nomeAluno={nomeAluno} />
+
+      <section style={{ marginBottom: 24 }}>
+        <h3>Materiais</h3>
+        {erroMateriais && <p style={{ color: "red" }}>{erroMateriais}</p>}
+        {!erroMateriais && materiais.length === 0 && <p>Ainda não tens materiais.</p>}
+        {materiais.map((m) => (
+          <p key={m.id}>
+            <a href={m.link} target="_blank" rel="noreferrer">
+              {m.titulo}
+            </a>
+          </p>
+        ))}
+      </section>
+
       {niveis.length === 0 && <p>Ainda não tens níveis atribuídos.</p>}
       {niveis.map((n) => (
         <section key={n} style={{ marginBottom: 24 }}>
@@ -121,7 +160,7 @@ setErro((data.erro || data.error || data.message || "Email ou palavra-passe inv�
             <div key={a.titulo} style={{ marginBottom: 16 }}>
               <h4>{a.titulo}</h4>
               <p>{a.texto}</p>
-              <button onClick={() => ouvir(a.texto)}>🔊 Ouvir leitura</button>
+              <button onClick={() => ouvir(a.texto)}>Ouvir leitura</button>
               {a.audio && <audio controls src={a.audio} style={{ display: "block", marginTop: 8 }} />}
             </div>
           ))}
