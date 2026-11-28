@@ -5,11 +5,19 @@ import { verificarTokenAluno } from './alunoAuth.js';
 
 const router = express.Router();
 
-// ALUNO: lista de materiais (token do aluno). Fica antes de '/:id'.
+// ALUNO: materiais do nível do aluno (token do aluno). Fica antes de '/:id'.
 router.get('/aluno', verificarTokenAluno, async (req, res) => {
   try {
     const { rows } = await db.query(
-      'SELECT id, titulo, descricao, link_pdf, link_video, nivel FROM materiais ORDER BY data_criacao DESC'
+      `SELECT id, titulo, descricao, link_pdf, link_video, nivel
+       FROM materiais
+       WHERE nivel IS NULL
+          OR TRIM(nivel) = ''
+          OR UPPER(TRIM(nivel)) = (
+               SELECT UPPER(TRIM(nivel_cefr)) FROM alunos WHERE id = $1
+             )
+       ORDER BY data_criacao DESC`,
+      [req.aluno.id]
     );
     res.json(rows);
   } catch (err) {
