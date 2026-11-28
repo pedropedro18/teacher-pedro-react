@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import AgendaAluno from "./AgendaAluno";
 
 const ORDEM = ["A1", "A2", "B1", "B2", "C1", "C2"];
@@ -55,6 +55,156 @@ const ouvir = (texto) => {
   speechSynthesis.speak(u);
 };
 
+// Extrai o id (e o tempo de início) de um link do YouTube
+const lerYoutube = (url) => {
+  try {
+    const u = new URL(url);
+    let id = null;
+    if (u.hostname.includes("youtu.be")) {
+      id = u.pathname.slice(1);
+    } else if (u.hostname.includes("youtube.com")) {
+      if (u.pathname === "/watch") id = u.searchParams.get("v");
+      else {
+        const m = u.pathname.match(/\/(embed|shorts)\/([^/?]+)/);
+        if (m) id = m[2];
+      }
+    }
+    if (!id) return null;
+    const start = parseInt(u.searchParams.get("t") || u.searchParams.get("start") || "0", 10) || 0;
+    return { id, start };
+  } catch {
+    return null;
+  }
+};
+
+// Carrega a API do leitor do YouTube uma única vez
+function carregarYTApi() {
+  if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+  if (window._ytPromise) return window._ytPromise;
+  window.__ytPromise = new Promise((resolve) => {
+    const anterior = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      if (anterior) anterior();
+      resolve(window.YT);
+    };
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+  });
+  return window.__ytPromise;
+}
+
+// Vídeo dentro do site. Quando acaba, tapa o leitor (sem sugestões de outros vídeos)
+function VideoEmbed({ url, titulo }) {
+  const yt = lerYoutube(url);
+  const caixa = useRef(null);
+  const player = useRef(null);
+  const [terminou, setTerminou] = useState(false);
+
+  const idVideo = yt ? yt.id : null;
+  const inicio = yt ? yt.start : 0;
+
+  useEffect(() => {
+    if (!idVideo || !caixa.current) return;
+    let morto = false;
+    setTerminou(false);
+
+    carregarYTApi().then((YT) => {
+      if (morto || !caixa.current) return;
+      const alvo = document.createElement("div");
+      caixa.current.innerHTML = "";
+      caixa.current.appendChild(alvo);
+
+      player.current = new YT.Player(alvo, {
+        videoId: idVideo,
+        host: "https://www.youtube-nocookie.com",
+        playerVars: {
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          iv_load_policy: 3,
+          start: inicio,
+          origin: window.location.origin,
+        },
+        events: {
+          onStateChange: (e) => {
+            if (e.data === YT.PlayerState.ENDED) {
+              try {
+                e.target.stopVideo();
+              } catch {}
+              setTerminou(true);
+            }
+          },
+        },
+      });
+    });
+
+    return () => {
+      morto = true;
+      try {
+        player.current && player.current.destroy();
+      } catch {}
+      player.current = null;
+    };
+  }, [idVideo, inicio]);
+
+  const verOutraVez = () => {
+    setTerminou(false);
+    try {
+      player.current.seekTo(inicio, true);
+      player.current.playVideo();
+    } catch {}
+  };
+
+  if (!yt) {
+    return (
+      <p style={{ margin: 0 }}>
+        <a href={url} target="_blank" rel="noreferrer" style={{ color: "#ffd27a", fontWeight: 600 }}>
+          Ver vídeo
+        </a>
+      </p>
+    );
+  }
+
+  return (
+    <div
+      style={{
+        position: "relative",
+        width: "100%",
+        maxWidth: 720,
+        aspectRatio: "16 / 9",
+        borderRadius: 10,
+        overflow: "hidden",
+        background: "#000",
+      }}
+    >
+      <div
+        ref={caixa}
+        title={titulo || "Vídeo"}
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+      />
+      {terminou && (
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background: "#0b1a5c",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 12,
+            zIndex: 5,
+          }}
+        >
+          <strong>Vídeo terminado</strong>
+          <button onClick={verOutraVez}>Ver outra vez</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Aluno() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -105,7 +255,6 @@ export default function Aluno() {
         );
         return;
       }
-      console.log("login data:", data);
       setToken(data.token || data.aluno?.token || "");
       setAluno(data.aluno || data);
     } catch (e) {
@@ -141,47 +290,53 @@ export default function Aluno() {
   const nomeAluno = aluno.nome || aluno.aluno || "";
   const niveis = ORDEM.filter((n) => n === aluno.nivel_cefr);
 
+  const cartao = {
+    display: "block",
+    width: "100%",
+    maxWidth: 760,
+    boxSizing: "border-box",
+    background: "rgba(255,255,255,0.12)",
+    borderRadius: 10,
+    padding: 14,
+    marginBottom: 12,
+  };
+  const link = { color: "#ffd27a", fontWeight: 600 };
+
   return (
-    <div style={{ padding: 20 }}>
+    <div style={{ padding: 20, color: "#fff", display: "block" }}>
       <h2>Olá, {nomeAluno}!</h2>
       <AgendaAluno nomeAluno={nomeAluno} />
 
-      <section style={{ marginBottom: 24 }}>
+      <section style={{ display: "block", marginBottom: 24 }}>
         <h3>Materiais</h3>
-        {erroMateriais && <p style={{ color: "red" }}>{erroMateriais}</p>}
+        {erroMateriais && <p style={{ color: "#ff8a8a" }}>{erroMateriais}</p>}
         {!erroMateriais && materiais.length === 0 && <p>Ainda não tens materiais.</p>}
         {materiais.map((m) => (
-          <div key={m.id} style={{ marginBottom: 12 }}>
-            <h4>
+          <div key={m.id} style={cartao}>
+            <h4 style={{ margin: "0 0 6px" }}>
               {m.titulo} {m.nivel ? `(${m.nivel})` : ""}
             </h4>
-            {m.descricao && <p>{m.descricao}</p>}
+            {m.descricao && <p style={{ margin: "0 0 8px" }}>{m.descricao}</p>}
             {m.link_pdf && (
-              <p>
-                <a href={m.link_pdf} target="_blank" rel="noreferrer">
+              <p style={{ margin: "0 0 8px" }}>
+                <a href={m.link_pdf} target="_blank" rel="noreferrer" style={link}>
                   Abrir PDF
                 </a>
               </p>
             )}
-            {m.link_video && (
-              <p>
-                <a href={m.link_video} target="_blank" rel="noreferrer">
-                  Ver vídeo
-                </a>
-              </p>
-            )}
+            {m.link_video && <VideoEmbed url={m.link_video} titulo={m.titulo} />}
           </div>
         ))}
       </section>
 
       {niveis.length === 0 && <p>Ainda não tens níveis atribuídos.</p>}
       {niveis.map((n) => (
-        <section key={n} style={{ marginBottom: 24 }}>
+        <section key={n} style={{ display: "block", marginBottom: 24 }}>
           <h3>Nível {n}</h3>
           {(AULAS[n] || []).map((a) => (
-            <div key={a.titulo} style={{ marginBottom: 16 }}>
-              <h4>{a.titulo}</h4>
-              <p>{a.texto}</p>
+            <div key={a.titulo} style={cartao}>
+              <h4 style={{ margin: "0 0 6px" }}>{a.titulo}</h4>
+              <p style={{ margin: "0 0 8px" }}>{a.texto}</p>
               <button onClick={() => ouvir(a.texto)}>Ouvir leitura</button>
               {a.audio && <audio controls src={a.audio} style={{ display: "block", marginTop: 8 }} />}
             </div>
