@@ -78,6 +78,52 @@ const lerYoutube = (url) => {
   }
 };
 
+// Extrai o id de um link do Google Drive
+const lerDrive = (url) => {
+  try {
+    const u = new URL(url);
+    if (!u.hostname.includes("drive.google.com")) return null;
+    const m = u.pathname.match(/\/file\/d\/([^/]+)/);
+    if (m) return m[1];
+    return u.searchParams.get("id");
+  } catch {
+    return null;
+  }
+};
+
+// PDF dentro do site (o ficheiro continua no Drive, não ocupa espaço no site)
+function PdfEmbed({ url, titulo }) {
+  const id = lerDrive(url);
+  if (!id) {
+    return (
+      <p style={{ margin: "0 0 8px" }}>
+        <a href={url} target="_blank" rel="noreferrer" style={{ color: "#ffd27a", fontWeight: 600 }}>
+          Abrir PDF
+        </a>
+      </p>
+    );
+  }
+  return (
+    <div
+      style={{
+        width: "100%",
+        maxWidth: 720,
+        height: 520,
+        borderRadius: 10,
+        overflow: "hidden",
+        background: "#fff",
+        marginBottom: 10,
+      }}
+    >
+      <iframe
+        src={`https://drive.google.com/file/d/${id}/preview`}
+        title={titulo ? `PDF - ${titulo}` : "PDF"}
+        style={{ width: "100%", height: "100%", border: 0 }}
+      />
+    </div>
+  );
+}
+
 // Carrega a API do leitor do YouTube uma única vez
 function carregarYTApi() {
   if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
@@ -328,7 +374,6 @@ export default function Aluno() {
     padding: 14,
     marginBottom: 12,
   };
-  const link = { color: "#ffd27a", fontWeight: 600 };
 
   return (
     <div style={{ padding: 20, color: "#fff", display: "block" }}>
@@ -345,13 +390,7 @@ export default function Aluno() {
               {m.titulo} {m.nivel ? `(${m.nivel})` : ""}
             </h4>
             {m.descricao && <p style={{ margin: "0 0 8px" }}>{m.descricao}</p>}
-            {m.link_pdf && (
-              <p style={{ margin: "0 0 8px" }}>
-                <a href={m.link_pdf} target="_blank" rel="noreferrer" style={link}>
-                  Abrir PDF
-                </a>
-              </p>
-            )}
+            {m.link_pdf && <PdfEmbed url={m.link_pdf} titulo={m.titulo} />}
             {m.link_video && <VideoEmbed url={m.link_video} titulo={m.titulo} />}
           </div>
         ))}
