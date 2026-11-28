@@ -117,7 +117,6 @@ function VideoEmbed({ url, titulo }) {
 
       player.current = new YT.Player(alvo, {
         videoId: idVideo,
-        host: "https://www.youtube-nocookie.com",
         playerVars: {
           rel: 0,
           modestbranding: 1,
