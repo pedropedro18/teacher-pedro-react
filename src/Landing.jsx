@@ -1,28 +1,35 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import "./Landing.css";
 
 // Troca pelo teu número, com indicativo e sem + (ex.: 351912345678)
 const WHATSAPP = "244923030010";
 
+// Usado só no formulário de inscrição (a lista completa com preços está em /cursos)
 const NIVEIS = [
-  { cod: "A1", nome: "Iniciante", desc: "Apresentações, verbo to be, números e frases do dia a dia.", semanas: "8 a 12 semanas" },
-  { cod: "A2", nome: "Elementar", desc: "Rotinas, passado simples, compras e conversas curtas.", semanas: "8 a 12 semanas" },
-  { cod: "B1", nome: "Intermédio", desc: "Contar experiências, dar opiniões e viajar com confiança.", semanas: "8 a 12 semanas" },
-  { cod: "B2", nome: "Intermédio avançado", desc: "Debates, textos mais longos e inglês para o trabalho.", semanas: "8 a 12 semanas" },
-  { cod: "C1", nome: "Avançado", desc: "Fluência, vocabulário preciso e escrita formal.", semanas: "8 a 12 semanas" },
-  { cod: "C2", nome: "Proficiente", desc: "Domínio total da língua, nuances e preparação para exames.", semanas: "8 a 12 semanas" },
+  { cod: "A1", nome: "Iniciante" },
+  { cod: "A2", nome: "Elementar" },
+  { cod: "B1", nome: "Intermédio" },
+  { cod: "B2", nome: "Intermédio avançado" },
+  { cod: "C1", nome: "Avançado" },
+  { cod: "C2", nome: "Proficiente" },
 ];
 
 export default function Landing() {
   const [form, setForm] = useState({ nome: "", contacto: "", nivel: "A1", mensagem: "" });
   const [erro, setErro] = useState("");
+  const { hash } = useLocation();
+
+  // Quando a página abre com #inscricao (vindo de /cursos), desce até à secção
+  useEffect(() => {
+    if (hash) {
+      setTimeout(() => {
+        document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" });
+      }, 50);
+    }
+  }, [hash]);
 
   const atualizar = (campo) => (e) => setForm({ ...form, [campo]: e.target.value });
-
-  const escolherNivel = (cod) => {
-    setForm((f) => ({ ...f, nivel: cod }));
-    document.getElementById("inscricao")?.scrollIntoView({ behavior: "smooth" });
-  };
 
   const enviar = (e) => {
     e.preventDefault();
@@ -40,7 +47,6 @@ export default function Landing() {
 
   return (
     <div className="lp">
-        <h1 style={{ color: "red", background: "#fff", padding: 20 }}>TESTE LANDING</h1>
       {/* Hero */}
       <div className="lp-hero" id="inicio">
         <div className="lp-wrap">
@@ -52,12 +58,12 @@ export default function Landing() {
             </p>
             <div className="lp-acoes">
               <a className="lp-btn lp-btn-amarelo" href="#inscricao">Inscrever-me</a>
-              <a className="lp-btn lp-btn-contorno" href="#cursos">Ver cursos</a>
+              <Link className="lp-btn lp-btn-contorno" to="/cursos">Ver cursos</Link>
             </div>
           </div>
           <div className="lp-resumo" aria-label="Resumo do curso">
             <div><strong>A1 a C2</strong><span>Percurso completo</span></div>
-            <div><strong>8 a 12 semanas</strong><span>Por nível</span></div>
+            <div><strong>8 a 10 semanas</strong><span>Por nível</span></div>
             <div><strong>100%</strong><span>Aulas personalizadas</span></div>
           </div>
         </div>
@@ -88,23 +94,11 @@ export default function Landing() {
       {/* Cursos */}
       <section className="lp-secao lp-cursos" id="cursos">
         <div className="lp-wrap">
-          <h2>Cursos por nível</h2>
-          <p className="lp-intro">Escolhe o teu nível e inscreve-te. Não sabes qual é? Indica-o na inscrição e ajudamos-te a descobrir.</p>
-          <ul className="lp-niveis">
-            {NIVEIS.map((n) => (
-              <li className="lp-nivel" key={n.cod}>
-                <span className="lp-cod">{n.cod}</span>
-                <div>
-                  <h3>{n.nome}</h3>
-                  <p>{n.desc}</p>
-                </div>
-                <span className="lp-duracao">{n.semanas}</span>
-                <button className="lp-btn lp-btn-azul" onClick={() => escolherNivel(n.cod)}>
-                  Inscrever no {n.cod}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <h2>Cursos do A1 ao C2</h2>
+          <p className="lp-intro">
+            Seis níveis, com durações de 8 a 10 semanas. Vê os detalhes e os preços de cada um.
+          </p>
+          <Link className="lp-btn lp-btn-azul" to="/cursos">Ver cursos e preços</Link>
         </div>
       </section>
 
