@@ -40,6 +40,7 @@ export default function Landing() {
 
   return (
     <div className="lp">
+        <h1 style={{ color: "red", background: "#fff", padding: 20 }}>TESTE LANDING</h1>
       {/* Hero */}
       <div className="lp-hero" id="inicio">
         <div className="lp-wrap">
