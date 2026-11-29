@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./Landing.css";
 
 // Troca pelo teu número, com indicativo e sem + (ex.: 351912345678)
-const WHATSAPP = "NUMERO_COM_INDICATIVO";
+const WHATSAPP = "244923030010";
 
 const NIVEIS = [
   { cod: "A1", nome: "Iniciante", desc: "Apresentações, verbo to be, números e frases do dia a dia.", semanas: "8 a 12 semanas" },
