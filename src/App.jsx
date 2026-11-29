@@ -1,5 +1,6 @@
 import './Chat.css';
 import './App.css';
+import Landing from './Landing';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Materiais from './Materiais';
 import Header from './header';
@@ -25,6 +26,7 @@ function App() {
       <Header />
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/" element={<Landing />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/login" element={<Login />} />
         <Route path="/cursos" element={<Cursos />} />
