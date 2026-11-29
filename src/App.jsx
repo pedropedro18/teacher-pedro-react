@@ -6,7 +6,6 @@ import Materiais from './Materiais';
 import Header from './header';
 import Chat from './Chat';
 import Admin from './pages/Admin';
-import Home from './pages/Home';
 import Cursos from './Cursos';
 import Aulas from './Aulas';
 import ExerciciosNiveis from './ExerciciosNiveis';
@@ -19,14 +18,12 @@ import BlogPost from './pages/BlogPost';
 import Suporte from './pages/Contacto'; // renomeia o ficheiro depois
 import { Analytics } from "@vercel/analytics/react";
 
-
 function App() {
   return (
     <>
       <Header />
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/" element={<Landing />} />
+        <Route path="/landing" element={<Landing />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/login" element={<Login />} />
         <Route path="/cursos" element={<Cursos />} />
