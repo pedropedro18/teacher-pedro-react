@@ -1,5 +1,5 @@
-// Substitui o teu ficheiro de auth atual (mantém os nomes login e verificarToken).
-// Instalar: npm i express-rate-limit   (jsonwebtoken e bcryptjs já tens)
+// backend/auth.js — substitui o ficheiro atual (mantém os nomes exportados).
+// Instalar: npm i express-rate-limit jsonwebtoken bcryptjs
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
@@ -20,7 +20,7 @@ export const limiteLogin = rateLimit({
   message: { error: 'Demasiadas tentativas. Espera um minuto.' },
 });
 
-/* ---------- Admin (o teu login, agora com "papel" no token) ---------- */
+/* ---------- Admin ---------- */
 export async function login(req, res) {
   const { email, password } = req.body || {};
   const emailLimpo = (email || '').trim().toLowerCase();
@@ -49,7 +49,7 @@ function lerToken(req) {
   }
 }
 
-// Protege as rotas de admin (as que já usam verificarToken continuam a funcionar)
+// Protege as rotas de admin
 export function verificarToken(req, res, next) {
   const decoded = lerToken(req);
   if (!decoded) return res.status(401).json({ error: 'Token inválido ou em falta' });
@@ -69,54 +69,78 @@ export function verificarAluno(req, res, next) {
   next();
 }
 
-// POST { chave } com a chave no formato "id.segredo"
+// POST { email, password }  (a palavra-passe é comparada com alunos.password_hash)
 export async function loginAluno(req, res) {
-  const chave = String(req.body?.chave || '').trim();
-  if (!chave || chave.length > 100) {
-    return res.status(400).json({ error: 'Chave inválida' });
-  }
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
 
-  const [id, segredo] = chave.split('.');
-  if (!/^\d+$/.test(id || '') || !segredo) {
-    return res.status(401).json({ error: 'Chave incorreta' });
+  if (!email || !password || email.length > 200 || password.length > 100) {
+    return res.status(400).json({ error: 'Email e palavra-passe obrigatórios' });
   }
 
   try {
     const { rows } = await pool.query(
-      'SELECT id, nome, chave_hash FROM alunos WHERE id = $1',
-      [id]
+      `SELECT id, nome, email, nivel_cefr, password_hash
+         FROM alunos
+        WHERE LOWER(email) = $1 AND ativo = true`,
+      [email]
     );
-    const aluno = rows[0];
-    const ok = aluno?.chave_hash ? await bcrypt.compare(segredo, aluno.chave_hash) : false;
-    if (!ok) return res.status(401).json({ error: 'Chave incorreta' });
+    const a = rows[0];
+
+    const ok = a?.password_hash ? await bcrypt.compare(password, a.password_hash) : false;
+    if (!ok) return res.status(401).json({ error: 'Email ou palavra-passe inválidos' });
 
     const token = jwt.sign(
-      { id: aluno.id, nome: aluno.nome, papel: 'aluno' },
+      { id: a.id, nome: a.nome, papel: 'aluno' },
       SECRET,
       { expiresIn: '7d' }
     );
-    res.json({ token, nome: aluno.nome });
+    res.json({
+      token,
+      nome: a.nome,
+      aluno: { id: a.id, nome: a.nome, email: a.email, nivel_cefr: a.nivel_cefr },
+    });
   } catch (e) {
-    console.error(e);
+    console.error('loginAluno:', e);
     res.status(500).json({ error: 'Erro no servidor' });
   }
 }
 
-// Admin cria aluno. POST { nome }. A chave aparece UMA vez; na base fica só o hash.
+// Admin cria aluno. POST { nome, email, password? [, nivel_cefr, telefone, idade] }
+// Se não enviares password, é gerada uma. Aparece UMA vez; na base fica só o hash.
 export async function criarAluno(req, res) {
   const nome = String(req.body?.nome || '').trim();
+  const email = String(req.body?.email || '').trim().toLowerCase();
   if (nome.length < 2 || nome.length > 80) {
     return res.status(400).json({ error: 'Nome inválido' });
   }
+  if (!/^\S+@\S+\.\S+$/.test(email)) {
+    return res.status(400).json({ error: 'Email inválido' });
+  }
+
+  const password = String(req.body?.password || '') || crypto.randomBytes(9).toString('base64url');
+  if (password.length < 6 || password.length > 100) {
+    return res.status(400).json({ error: 'A palavra-passe deve ter entre 6 e 100 caracteres' });
+  }
+
   try {
-    const ins = await pool.query('INSERT INTO alunos (nome) VALUES ($1) RETURNING id', [nome]);
-    const id = ins.rows[0].id;
-    const segredo = crypto.randomBytes(12).toString('base64url');
-    const hash = await bcrypt.hash(segredo, 10);
-    await pool.query('UPDATE alunos SET chave_hash = $1 WHERE id = $2', [hash, id]);
-    res.status(201).json({ id, nome, chave: `${id}.${segredo}` });
+    const hash = await bcrypt.hash(password, 10);
+    const { rows } = await pool.query(
+      `INSERT INTO alunos (nome, email, password_hash, nivel_cefr, telefone, idade, ativo)
+       VALUES ($1, $2, $3, $4, $5, $6, true)
+       RETURNING id`,
+      [
+        nome,
+        email,
+        hash,
+        req.body?.nivel_cefr || null,
+        req.body?.telefone || null,
+        req.body?.idade || null,
+      ]
+    );
+    res.status(201).json({ id: rows[0].id, nome, email, password });
   } catch (e) {
-    console.error(e);
+    console.error('criarAluno:', e);
     res.status(500).json({ error: 'Não foi possível criar o aluno' });
   }
 }
