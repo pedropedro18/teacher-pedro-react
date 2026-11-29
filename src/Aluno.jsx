@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import AgendaAluno from "./AgendaAluno";
+import DashboardAluno from "./DashboardAluno";
 
 const ORDEM = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
@@ -91,7 +92,7 @@ const lerDrive = (url) => {
   }
 };
 
-// PDF dentro do site (o ficheiro continua no Drive, não ocupa espaço no site)
+// PDF dentro do site
 function PdfEmbed({ url, titulo }) {
   const id = lerDrive(url);
   if (!id) {
@@ -141,7 +142,7 @@ function carregarYTApi() {
   return window.__ytPromise;
 }
 
-// Vídeo dentro do site. Pára antes do fim e tapa o leitor (sem sugestões de outros vídeos)
+// Vídeo dentro do site. Pára antes do fim e tapa o leitor
 function VideoEmbed({ url, titulo }) {
   const yt = lerYoutube(url);
   const caixa = useRef(null);
@@ -288,7 +289,7 @@ export default function Aluno() {
   const [materiais, setMateriais] = useState([]);
   const [erroMateriais, setErroMateriais] = useState("");
 
-  // Carrega os materiais do aluno depois do login (usa o token do aluno)
+  // Carrega os materiais do aluno depois do login
   useEffect(() => {
     if (!aluno) return;
     if (!token) {
@@ -337,9 +338,16 @@ export default function Aluno() {
     }
   };
 
+  const sair = () => {
+    setAluno(null);
+    setToken("");
+    setMateriais([]);
+    setPassword("");
+  };
+
   if (!aluno) {
     return (
-      <div style={{ padding: 20 }}>
+      <div style={{ padding: "90px 20px 20px" }}>
         <h2>Área do aluno</h2>
         <input
           type="email"
@@ -360,7 +368,6 @@ export default function Aluno() {
     );
   }
 
-  // O backend devolve "nome"; mantém fallback para "aluno" caso o login use outro formato
   const nomeAluno = aluno.nome || aluno.aluno || "";
   const niveis = ORDEM.filter((n) => n === aluno.nivel_cefr);
 
@@ -376,8 +383,14 @@ export default function Aluno() {
   };
 
   return (
-    <div style={{ padding: 20, color: "#fff", display: "block" }}>
-      <h2>Olá, {nomeAluno}!</h2>
+    <div style={{ padding: "90px 20px 20px", color: "#fff", display: "block" }}>
+      <DashboardAluno
+        aluno={{ ...aluno, nome: nomeAluno }}
+        token={token}
+        totalMateriais={materiais.length}
+        onSair={sair}
+      />
+
       <AgendaAluno nomeAluno={nomeAluno} />
 
       <section style={{ display: "block", marginBottom: 24 }}>
