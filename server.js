@@ -6,8 +6,12 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import alunosRouter from './backend/alunos.js';
 import submissoesRouter from './backend/submissoes.js';
-import { login, verificarToken } from './backend/auth.js';
-import { loginAluno, definirPasswordAluno, meuPerfil, verificarTokenAluno } from './backend/alunoAuth.js';
+import {
+  limiteLogin, login, verificarToken,
+  loginAluno, verificarAluno, criarAluno,
+  minhasAulas, atualizarAula,
+} from './backend/auth.js';
+import { meuPerfil } from './backend/alunoAuth.js';
 import certificadoRouter from './backend/certificado.js';
 import materiaisRoutes from './backend/materiais.js';
 import { corrigirComIA } from './backend/corrigirIA.js';
@@ -19,15 +23,22 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3001;
 
+app.set('trust proxy', 1); // necessário no Render/Vercel para o limite de tentativas
 app.use(cors());
 app.use(express.json());
 
-// Rotas da API
-app.post('/api/login', login);
-app.post('/api/aluno/login', loginAluno);
-app.put('/api/alunos/:id/password', verificarToken, definirPasswordAluno);
+// Admin (têm de vir ANTES dos routers)
+app.post('/api/login', limiteLogin, login);
+app.post('/api/alunos', verificarToken, criarAluno);
+app.patch('/api/aulas/:id', verificarToken, atualizarAula);
+
+// Aluno (também ANTES de /api/aluno e /api/alunos)
+app.post('/api/aluno/login', limiteLogin, loginAluno);
+app.get('/api/aluno/aulas', verificarAluno, minhasAulas);
+app.get('/api/alunos/me', verificarAluno, meuPerfil);
+
+// Restantes rotas da API
 app.use('/api/submissoes', submissoesRouter);
-app.get('/api/alunos/me', verificarTokenAluno, meuPerfil);
 app.use('/api/alunos', verificarToken, alunosRouter);
 app.use('/api', certificadoRouter);
 app.use('/api/aluno', resultadoRouter);
@@ -35,7 +46,7 @@ app.use('/api/materiais', materiaisRoutes);
 app.use('/api/aulas', aulasRouter);
 
 app.post('/api/corrigir', async (req, res) => {
-  console.log('🔥 ROTA CORRIGIR CHAMADA');
+  console.log('ROTA CORRIGIR CHAMADA');
   const { texto, nivel } = req.body;
 
   if (!texto || !nivel) {

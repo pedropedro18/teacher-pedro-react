@@ -1,10 +1,10 @@
 import express from 'express';
 import db from './db.js';
-import { verificarTokenAluno } from './alunoAuth.js';
+import { verificarAluno } from './alunoAuth.js';
 
 const router = express.Router();
 
-router.post('/resultado', verificarTokenAluno, async (req, res) => {
+router.post('/resultado', verificarAluno, async (req, res) => {
   const { topico, acertos, total } = req.body;
 
   if (!topico || acertos === undefined || total === undefined) {
@@ -24,7 +24,7 @@ router.post('/resultado', verificarTokenAluno, async (req, res) => {
   }
 });
 
-router.get('/resultados', verificarTokenAluno, async (req, res) => {
+router.get('/resultados', verificarAluno, async (req, res) => {
   try {
     const [linhas] = await db.query(
       `SELECT topico, acertos, total, data_criacao

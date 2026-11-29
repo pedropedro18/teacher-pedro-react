@@ -8,7 +8,7 @@ const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET;
 
 // --- Middleware: verifica token do ALUNO ---
-function verificarTokenAluno(req, res, next) {
+function verificarAluno(req, res, next) {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
 
@@ -26,7 +26,7 @@ function verificarTokenAluno(req, res, next) {
 }
 
 // POST /api/submissoes — aluno envia resposta
-router.post('/', verificarTokenAluno, async (req, res) => {
+router.post('/', verificarAluno, async (req, res) => {
   const { nivel, titulo_exercicio, resposta } = req.body;
 
   if (!nivel || !titulo_exercicio || !resposta) {
@@ -70,7 +70,7 @@ router.get('/', verificarToken, async (req, res) => {
 });
 
 // GET /api/submissoes/minhas — aluno vê as suas
-router.get('/minhas', verificarTokenAluno, async (req, res) => {
+router.get('/minhas', verificarAluno, async (req, res) => {
   try {
     const { rows } = await db.query(
       `SELECT id, nivel, titulo_exercicio, resposta, data_envio, corrigido, nota, feedback

@@ -93,7 +93,7 @@ export async function meuPerfil(req, res) {
 }
 
 // Middleware: verifica o token do aluno
-export function verificarTokenAluno(req, res, next) {
+export function verificarAluno(req, res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader?.startsWith('Bearer ')) {
     return res.status(401).json({ error: 'Sem token' });

@@ -1,11 +1,11 @@
 import express from 'express';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import db from './db.js';
-import { verificarTokenAluno } from './alunoAuth.js';
+import { verificarAluno } from './alunoAuth.js';
 
 const router = express.Router();
 
-router.get('/certificado/:nivel', verificarTokenAluno, async (req, res) => {
+router.get('/certificado/:nivel', verificarAluno, async (req, res) => {
   try {
     const alunoId = req.aluno.id;
     const { nivel } = req.params; // ex: 'A1'

@@ -3,7 +3,7 @@ import db from './db.js';
 import {
   loginAluno,
   definirPasswordAluno,
-  verificarTokenAluno,
+  verificarAluno,
   meuPerfil,
 } from './alunoAuth.js';
 
@@ -16,7 +16,7 @@ const CAMPOS = 'id, nome, email, nivel_cefr, telefone, ativo, criado_em';
 router.post('/login', loginAluno);
 
 // Perfil do aluno autenticado (tem de vir antes de '/:id')
-router.get('/me', verificarTokenAluno, meuPerfil);
+router.get('/me', verificarAluno, meuPerfil);
 
 // Listar alunos
 router.get('/', async (req, res) => {
