@@ -41,7 +41,7 @@ export default function Landing() {
   return (
     <div className="lp">
       {/* Hero */}
-      <header className="lp-hero" id="inicio">
+      <div className="lp-hero" id="inicio">
         <div className="lp-wrap">
           <div>
             <span className="lp-selo">✓ Ensino certificado Maple Bear</span>
@@ -60,7 +60,7 @@ export default function Landing() {
             <div><strong>100%</strong><span>Aulas personalizadas</span></div>
           </div>
         </div>
-      </header>
+      </div>
 
       {/* Apresentação */}
       <section className="lp-secao" id="apresentacao">
