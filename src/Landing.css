@@ -109,3 +109,13 @@
   .lp-btn { transition: none; }
   .lp-btn:hover { transform: none; }
 }
+.lp section.lp-secao {
+  min-height: auto;
+  display: block;
+}
+.lp-hero {
+  padding-top: 130px; /* o header do site é fixo e tapa o topo */
+}
+@media (max-width: 820px) {
+  .lp-hero { padding-top: 100px; }
+}
