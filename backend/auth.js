@@ -62,10 +62,11 @@ export function verificarToken(req, res, next) {
 // Protege as rotas do aluno; o nome vem do token, nunca do pedido
 export function verificarAluno(req, res, next) {
   const decoded = lerToken(req);
-  if (!decoded || decoded.papel !== 'aluno') {
+  // Aceita tokens com "papel" ou "tipo" (compatível com alunoAuth.js)
+  if (!decoded || (decoded.papel !== 'aluno' && decoded.tipo !== 'aluno')) {
     return res.status(401).json({ error: 'Sessão inválida' });
   }
-  req.aluno = decoded; // { id, nome, papel }
+  req.aluno = decoded; // { id, nome, papel, tipo }
   next();
 }
 
@@ -91,7 +92,7 @@ export async function loginAluno(req, res) {
     if (!ok) return res.status(401).json({ error: 'Email ou palavra-passe inválidos' });
 
     const token = jwt.sign(
-      { id: a.id, nome: a.nome, papel: 'aluno' },
+      { id: a.id, nome: a.nome, papel: 'aluno', tipo: 'aluno' },
       SECRET,
       { expiresIn: '7d' }
     );
