@@ -332,7 +332,7 @@ export default function Professor() {
   const entrar = async () => {
     setErro("");
     try {
-      const res = await fetch(`${BASE}/api/professor/login`, {
+      const res = await fetch(`${BASE}/api/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), password }),
