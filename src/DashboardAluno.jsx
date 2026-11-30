@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 
+const DURACAO_MIN = 60;
+
 const caixa = {
   background: "rgba(255,255,255,0.12)",
   borderRadius: 12,
@@ -21,24 +23,47 @@ function Cartao({ icone, titulo, valor, extra }) {
 
 export default function DashboardAluno({ aluno, token, totalMateriais, onSair }) {
   const [aulas, setAulas] = useState(null); // null = a carregar
+  const [agora, setAgora] = useState(Date.now());
 
   useEffect(() => {
-    if (!token) return;
-    fetch("/api/aulas", { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => (r.ok ? r.json() : []))
-      .then((d) => setAulas(Array.isArray(d) ? d : []))
-      .catch(() => setAulas([]));
-  }, [token]);
+    const nome = String(aluno?.nome || "").trim().toLowerCase();
+    if (!nome) return;
 
-  const agora = new Date();
+    let ativo = true;
+    const base = import.meta.env.VITE_API_URL || "";
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+    fetch(`${base}/api/aulas?aluno=${encodeURIComponent(nome)}`, { headers })
+      .then((r) => {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then((d) => {
+        if (ativo) setAulas(Array.isArray(d) ? d : []);
+      })
+      .catch((e) => {
+        console.error("Erro ao carregar aulas do painel:", e);
+        if (ativo) setAulas([]);
+      });
+
+    const relogio = setInterval(() => setAgora(Date.now()), 30000);
+    return () => {
+      ativo = false;
+      clearInterval(relogio);
+    };
+  }, [aluno?.nome, token]);
+
   const lista = aulas || [];
   const concluidas = lista.filter((a) => a.concluida).length;
+
+  // Próxima aula: não concluída e que ainda não terminou (igual à agenda)
   const proxima = lista
-    .filter((a) => !a.concluida && new Date(a.data) >= agora)
+    .filter((a) => !a.concluida && new Date(a.data).getTime() + DURACAO_MIN * 60000 > agora)
     .sort((a, b) => new Date(a.data) - new Date(b.data))[0];
 
   const dataProxima = proxima
     ? new Date(proxima.data).toLocaleString("pt-PT", {
+        timeZone: "Africa/Luanda",
         weekday: "long",
         day: "2-digit",
         month: "long",

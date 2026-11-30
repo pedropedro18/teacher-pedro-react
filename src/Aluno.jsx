@@ -128,7 +128,7 @@ function PdfEmbed({ url, titulo }) {
 // Carrega a API do leitor do YouTube uma única vez
 function carregarYTApi() {
   if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-  if (window._ytPromise) return window._ytPromise;
+  if (window._ytPromise) return window.__ytPromise;
   window.__ytPromise = new Promise((resolve) => {
     const anterior = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
