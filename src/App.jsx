@@ -6,7 +6,6 @@ import Materiais from './Materiais';
 import Header from './header';
 import Contacto from './pages/Contacto';
 import Chat from './Chat';
-import Professor from './Professor';
 import Admin from './pages/Admin';
 import Cursos from './Cursos';
 import Aulas from './Aulas';
@@ -26,7 +25,6 @@ function App() {
       <Header />
       <Routes>
         <Route path="/" element={<Landing />} />
-        <Route path="/professor" element={<Professor />} />
         <Route path="/landing" element={<Landing />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/login" element={<Login />} />
