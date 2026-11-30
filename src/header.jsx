@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import './header-additions.css';
 
 // Ajusta os itens (linhas 10-15 do teu ficheiro)
 const RESOURCES = [
