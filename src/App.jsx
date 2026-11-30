@@ -4,6 +4,7 @@ import Landing from './Landing';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Materiais from './Materiais';
 import Header from './header';
+import Contacto from './pages/Contacto';
 import Chat from './Chat';
 import Professor from './Professor';
 import Admin from './pages/Admin';
@@ -42,7 +43,7 @@ function App() {
         {/* Redirecionamentos das rotas antigas */}
         <Route path="/exercicios-ingles" element={<Navigate to="/exercicios" replace />} />
         <Route path="/exercicios-temas" element={<Navigate to="/temas" replace />} />
-        <Route path="/contacto" element={<Navigate to="/suporte" replace />} />
+        <Route path="/contacto" element={<Contacto />} />
         <Route path="*" element={<Navigate to="/" replace />} />
         
 

@@ -93,7 +93,7 @@ export default function Header() {
         {NAV.map(({ id, label }) => (
           <a
             key={id}
-            href={`/#${id}`}
+            href={id === 'contacto' ? '/contacto' : `/#${id}`}
             className={active === id ? 'active' : ''}
             onClick={handleNavClick(id)}
           >
