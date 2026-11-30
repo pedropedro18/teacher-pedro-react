@@ -25,6 +25,7 @@ function App() {
       <Header />
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/professor" element={<Professor />} />
         <Route path="/landing" element={<Landing />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/login" element={<Login />} />
