@@ -48,8 +48,8 @@ export default function Hero() {
         <p className="hero-subtitle">Aulas para todos os níveis, do A1 ao C2</p>
 
         <div className="hero-buttons">
-          <a href="#contacto" className="btn-primary">Marcar aula</a>
-          <a href="#cursos" className="btn-secondary">Ver cursos</a>
+          <a href="/contacto" className="btn-primary">Marcar aula</a>
+          <a href="/cursos" className="btn-secondary">Ver cursos</a>
         </div>
       </div>
 
