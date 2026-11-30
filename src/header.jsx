@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 const LINKS = [
   { id: 'inicio', label: 'Início' },
-  { id: 'contacto', label: 'Contacto' },
+  { id: 'inscricao', label: 'Contacto' },
 ];
 
 const RESOURCES = [
@@ -30,8 +30,8 @@ export default function Header() {
     e.preventDefault();
     closeAll();
 
-    if (id === 'cursos') {
-      navigate('/cursos');
+    if (id === 'cursos' || id === 'contacto') {
+      navigate('/' + id);
       return;
     }
 
@@ -106,7 +106,7 @@ export default function Header() {
           {LINKS.map((link) => (
             <li key={link.id}>
               <a
-                href={link.id === 'cursos' ? '/cursos' : `/#${link.id}`}
+                href={link.id === 'cursos' || link.id === 'contacto' ?  `/${link.id}` : `/#${link.id}`}
                 className={active === link.id ? 'active' : ''}
                 onClick={handleNavClick(link.id)}
               >
