@@ -10,15 +10,17 @@ import {
   limiteLogin, login, verificarToken,
   loginAluno, verificarAluno, criarAluno,
   minhasAulas, atualizarAula,
+  loginProfessor, verificarProfessor,
 } from './backend/auth.js';
 import { meuPerfil } from './backend/alunoAuth.js';
 import certificadoRouter from './backend/certificado.js';
 import materiaisRoutes from './backend/materiais.js';
 import { corrigirComIA } from './backend/corrigirIA.js';
 import aulasRouter from './backend/aulas.js';
+import professorRouter from './backend/professor.js';
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const _dirname = path.dirname(_filename);
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -31,6 +33,10 @@ app.use(express.json());
 app.post('/api/login', limiteLogin, login);
 app.post('/api/alunos', verificarToken, criarAluno);
 app.patch('/api/aulas/:id', verificarToken, atualizarAula);
+
+// Professor (ANTES dos routers genéricos)
+app.post('/api/professor/login', limiteLogin, loginProfessor);
+app.use('/api/professor', verificarProfessor, professorRouter);
 
 // Aluno (também ANTES de /api/aluno e /api/alunos)
 app.post('/api/aluno/login', limiteLogin, loginAluno);

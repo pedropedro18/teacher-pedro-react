@@ -175,3 +175,24 @@ export async function atualizarAula(req, res) {
     res.status(500).json({ error: 'Erro ao atualizar' });
   }
 }
+const PROF_EMAIL = (process.env.PROFESSOR_EMAIL || '').trim().toLowerCase();
+const PROF_HASH = (process.env.PROFESSOR_PASSWORD_HASH || '').trim();
+
+export async function loginProfessor(req, res) {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  const ok = PROF_EMAIL && PROF_HASH && email === PROF_EMAIL &&
+    (await bcrypt.compare(password, PROF_HASH));
+  if (!ok) return res.status(401).json({ error: 'Credenciais inválidas' });
+  const token = jwt.sign({ email, papel: 'professor' }, SECRET, { expiresIn: '7d' });
+  res.json({ token });
+}
+
+export function verificarProfessor(req, res, next) {
+  const d = lerToken(req);
+  if (!d || !['professor', 'admin'].includes(d.papel)) {
+    return res.status(401).json({ error: 'Sessão inválida' });
+  }
+  req.user = d;
+  next();
+}
