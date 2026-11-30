@@ -17,10 +17,9 @@ import certificadoRouter from './backend/certificado.js';
 import materiaisRoutes from './backend/materiais.js';
 import { corrigirComIA } from './backend/corrigirIA.js';
 import aulasRouter from './backend/aulas.js';
-import professorRouter from './backend/professor.js';
-
+import professorRouter from './backend/Professor.js';
 const __filename = fileURLToPath(import.meta.url);
-const _dirname = path.dirname(_filename);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3001;

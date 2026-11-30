@@ -70,7 +70,7 @@ export default function Landing() {
       </div>
 
       {/* Apresentação */}
-      <section className="lp-secao" id="apresentacao">
+      <section className="lp-secao" id="contacto">
         <div className="lp-wrap lp-sobre">
           <div>
             <h2>Um professor, um plano feito para ti</h2>
