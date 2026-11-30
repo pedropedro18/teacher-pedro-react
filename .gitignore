@@ -18,11 +18,17 @@ dist-ssr
 .idea
 .DS_Store
 *.suo
-*.ntvs*
+.ntvs
 *.njsproj
 *.sln
 *.sw?
+
+# Chaves e dados privados
 .env
+.env*
+backup.sql
+*.sql
+
 resposta-debug.json
 saida.txt
 .streamlit/secrets.toml
@@ -31,4 +37,3 @@ __pycache__/
 *.pyc
 
 .vercel
-.env*
