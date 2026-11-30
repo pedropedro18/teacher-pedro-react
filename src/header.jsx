@@ -144,7 +144,13 @@ export default function Header() {
           </li>
 
           <li>
-            <Link to="/Aluno" className="btn-aluno" onClick={closeAll}>
+            <Link to="/professor" onClick={closeAll}>
+              Área do Professor
+            </Link>
+          </li>
+
+          <li>
+            <Link to="/aluno" className="btn-aluno" onClick={closeAll}>
               Área do Aluno
             </Link>
           </li>
