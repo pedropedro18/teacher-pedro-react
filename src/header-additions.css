@@ -78,3 +78,5 @@
     background: rgba(255, 255, 255, 0.06);
   }
 }
+html { scroll-behavior: smooth; }
+section[id] { scroll-margin-top: 80px; } /* altura do teu header */
