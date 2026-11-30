@@ -20,24 +20,29 @@ export default function AgendaAluno({ nomeAluno }) {
   const [erro, setErro] = useState("");
 
   useEffect(() => {
+    const nome = String(nomeAluno || "").trim().toLowerCase();
+    if (!nome) return;
+
     let ativo = true;
     (async () => {
       try {
         const base = import.meta.env.VITE_API_URL || "";
-        const res = await fetch(
-          `${base}/api/aulas?aluno=${encodeURIComponent(nomeAluno.trim().toLowerCase())}`
-        );
+        const res = await fetch(`${base}/api/aulas?aluno=${encodeURIComponent(nome)}`);
         if (!res.ok) throw new Error("HTTP " + res.status);
         const dados = await res.json();
-        const lista = dados
+        const lista = (Array.isArray(dados) ? dados : [])
           .map((a) => ({ ...a, data: new Date(a.data) }))
           .sort((a, b) => a.data - b.data);
-        if (ativo) setAulas(lista);
+        if (ativo) {
+          setErro("");
+          setAulas(lista);
+        }
       } catch (e) {
         console.error(e);
         if (ativo) setErro("Não foi possível carregar a agenda.");
       }
     })();
+
     const relogio = setInterval(() => setAgora(Date.now()), 30000);
     return () => {
       ativo = false;
@@ -55,19 +60,22 @@ export default function AgendaAluno({ nomeAluno }) {
   };
 
   return (
-    <section style={{ marginBottom: 24 }}>
-      <h3>📅 As minhas aulas</h3>
-      {erro && <p style={{ color: "red" }}>{erro}</p>}
+    <section style={{ display: "block", width: "100%", marginBottom: 24 }}>
+      <h3 style={{ display: "block", margin: "0 0 12px" }}>📅 As minhas aulas</h3>
+      {erro && <p style={{ color: "#ff8a8a" }}>{erro}</p>}
       {!erro && proximas.length === 0 && <p>Ainda não tens aulas marcadas.</p>}
       {proximas.map((a) => (
         <div
           key={a.id}
           style={{
+            display: "block",
+            width: "100%",
+            maxWidth: 760,
+            boxSizing: "border-box",
             marginBottom: 10,
             padding: 12,
             borderRadius: 8,
             background: "rgba(255,255,255,0.1)",
-            display: "block",
           }}
         >
           {aviso(a) && <p style={{ margin: "0 0 6px", fontWeight: "bold" }}>{aviso(a)}</p>}

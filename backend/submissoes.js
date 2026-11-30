@@ -52,7 +52,7 @@ router.post('/', verificarAluno, async (req, res) => {
 });
 
 // GET /api/submissoes — admin vê todas
-router.get('/', verificarToken, async (req, res) => {
+router.get('/', verificarAluno, async (req, res) => {
   try {
     const { rows } = await db.query(
       `SELECT s.id, s.nivel, s.titulo_exercicio, s.resposta, s.data_envio,

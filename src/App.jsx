@@ -5,6 +5,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Materiais from './Materiais';
 import Header from './header';
 import Chat from './Chat';
+import Professor from './Professor';
 import Admin from './pages/Admin';
 import Cursos from './Cursos';
 import Aulas from './Aulas';
