@@ -8,6 +8,7 @@ import Contacto from './pages/Contacto';
 import Chat from './Chat';
 import Admin from './pages/Admin';
 import Cursos from './Cursos';
+import Professor from './pages/Professor';
 import Aulas from './Aulas';
 import ExerciciosNiveis from './ExerciciosNiveis';
 import ExerciciosTemas from './ExerciciosTemas';
@@ -34,6 +35,7 @@ function App() {
         <Route path="/temas" element={<ExerciciosTemas />} />
         <Route path="/fichas" element={<Fichas />} />
         <Route path="/aluno" element={<Aluno />} />
+        <Route path="/professor" element={<Professor />} />
         <Route path="/suporte" element={<Suporte />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />

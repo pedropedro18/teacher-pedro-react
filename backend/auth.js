@@ -53,7 +53,7 @@ function lerToken(req) {
 export function verificarToken(req, res, next) {
   const decoded = lerToken(req);
   if (!decoded) return res.status(401).json({ error: 'Token inválido ou em falta' });
-  if (decoded.papel !== 'admin') return res.status(403).json({ error: 'Sem permissão' });
+  if (!['admin', 'professor'].includes(decoded.papel)) return res.status(403).json({ error: 'Sem permissão' });
   req.user = decoded;
   next();
 }
