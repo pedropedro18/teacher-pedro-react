@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './Admin.css';
+import GestaoProfessores from '../GestaoProfessores';
 
 const API_URL = '/api/alunos';
 const LOGIN_PATH = '/login';
@@ -7,6 +8,37 @@ const LOGIN_PATH = '/login';
 const NIVEIS_CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 const CAMPOS_VAZIOS = { nome: '', email: '', nivel_cefr: '', telefone: '' };
+
+// Lê o payload do JWT (com padding base64 e suporte a UTF-8)
+function lerPayloadToken() {
+  try {
+    const token = localStorage.getItem('token');
+    if (!token) return null;
+    let b = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    while (b.length % 4) b += '=';
+    const json = decodeURIComponent(
+      atob(b)
+        .split('')
+        .map((c) => '%' + c.charCodeAt(0).toString(16).padStart(2, '0'))
+        .join('')
+    );
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+}
+
+// Aceita papel / role / perfil / tipo e normaliza para minúsculas
+function getPapel() {
+  const p = lerPayloadToken();
+  if (!p) return null;
+  const valor = p.papel || p.role || p.perfil || p.tipo || '';
+  return String(valor).trim().toLowerCase();
+}
+
+function isAdminPapel(papel) {
+  return ['admin', 'administrador', 'administrator', 'superadmin'].includes(papel);
+}
 
 function getAuthHeaders() {
   const token = localStorage.getItem('token');
@@ -25,6 +57,9 @@ async function apiFetch(url, options = {}) {
 }
 
 export default function Admin() {
+  const papel = getPapel();
+  const isAdmin = isAdminPapel(papel);
+
   const [alunos, setAlunos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
@@ -230,7 +265,9 @@ export default function Admin() {
 
   return (
     <div className="admin-page">
-      <h1>Painel de Administração — Alunos</h1>
+      <h1>
+        {isAdmin ? 'Painel de Administração' : 'Painel do Professor'} — Alunos
+      </h1>
       <button type="button" onClick={sair} className="btn-cancelar">
         Sair
       </button>
@@ -358,6 +395,8 @@ export default function Admin() {
           </ul>
         )}
       </div>
+
+      {isAdmin && <GestaoProfessores />}
     </div>
   );
 }

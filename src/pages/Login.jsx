@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import './Login.css';
 
 function Login() {
   const [email, setEmail] = useState('');
@@ -24,9 +25,20 @@ function Login() {
         setErro(data.error || 'Erro ao entrar');
         return;
       }
-      console.log('RESPOSTA LOGIN:',data);
+
+      const papel = String(data.papel || '').toLowerCase();
+
       localStorage.setItem('token', data.token);
-      navigate('/admin');
+      localStorage.setItem('papel', papel);
+      if (data.nome) localStorage.setItem('nome', data.nome);
+
+      if (papel === 'aluno') {
+        navigate('/aluno'); // ajuste ao nome real da rota do aluno
+      } else if (papel === 'admin') {
+        navigate('/admin');
+      } else {
+        navigate('/professor');
+      }
     } catch (err) {
       setErro('Erro de ligação ao servidor');
     }

@@ -1,0 +1,63 @@
+.aluno-container {
+  width: 100%;
+  max-width: 380px;
+  margin: 80px auto;
+  align-self: center;
+  box-sizing: border-box;
+  padding: 32px 24px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  color: #0b2a5b;
+}
+
+.aluno-container h1,
+.aluno-container h2 {
+  margin: 0 0 20px;
+  text-align: center;
+  font-size: 1.6rem;
+  color: #0b2a5b;
+}
+
+.aluno-container form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.aluno-container input {
+  padding: 12px;
+  font-size: 1rem;
+  color: #0b2a5b;
+  background: #fff;
+  border: 1px solid #c5d0e0;
+  border-radius: 8px;
+  outline: none;
+}
+
+.aluno-container input:focus {
+  border-color: #1d6fe0;
+  box-shadow: 0 0 0 3px rgba(29, 111, 224, 0.2);
+}
+
+.aluno-container button {
+  padding: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: #1d6fe0;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.aluno-container button:hover {
+  background: #1558b8;
+}
+
+.aluno-erro {
+  margin: 0;
+  color: #c62828;
+  font-size: 0.9rem;
+  text-align: center;
+}

@@ -185,3 +185,52 @@
 .submissao-form-correcao button:hover {
   background: #1d4ed8;
 }
+.admin-page {
+  color: #fff;
+  padding: 100px 20px 40px; /* o espaço no topo evita ficar escondido atrás do menu fixo */
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.admin-page h1,
+.admin-page h2,
+.admin-page p,
+.admin-page th,
+.admin-page td,
+.admin-page li {
+  color: #fff;
+}
+
+.admin-form input,
+.admin-form select,
+.admin-busca,
+.submissao-form-correcao input,
+.submissao-form-correcao textarea {
+  color: #000;
+  background: #fff;
+}
+.admin-submissoes .admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.admin-submissoes .admin-form-grid input {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: none;
+  font-size: 14px;
+  color: #000;
+}
+
+.admin-submissoes .admin-form-grid button,
+.admin-submissoes .admin-tabela button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  background: #2980b9;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}

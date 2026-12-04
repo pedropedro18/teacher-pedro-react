@@ -13,6 +13,12 @@ const RESOURCES = [
   { to: '/aulas', label: 'Aulas' },
 ];
 
+const NOMES_PAPEL = {
+  admin: 'Admin',
+  professor: 'Professor',
+  aluno: 'Aluno',
+};
+
 export default function Header() {
   const [active, setActive] = useState('inicio');
   const [open, setOpen] = useState(false);
@@ -21,9 +27,18 @@ export default function Header() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const papel = localStorage.getItem('papel');
+
   const closeAll = () => {
     setOpen(false);
     setResOpen(false);
+  };
+
+  const sair = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('papel');
+    closeAll();
+    navigate('/login');
   };
 
   const handleNavClick = (id) => (e) => {
@@ -42,7 +57,6 @@ export default function Header() {
     }
   };
 
-  // Fecha o submenu ao clicar fora
   useEffect(() => {
     const onClick = (e) => {
       if (resRef.current && !resRef.current.contains(e.target)) {
@@ -53,7 +67,6 @@ export default function Header() {
     return () => document.removeEventListener('mousedown', onClick);
   }, []);
 
-  // Scroll para a secção depois de navegar para a home
   useEffect(() => {
     const target = location.state?.scrollTo;
     if (location.pathname === '/' && target) {
@@ -64,7 +77,6 @@ export default function Header() {
     }
   }, [location.pathname, location.state]);
 
-  // Observer: só na home; volta a correr sempre que a rota muda
   useEffect(() => {
     if (location.pathname !== '/') {
       setActive('');
@@ -106,7 +118,7 @@ export default function Header() {
           {LINKS.map((link) => (
             <li key={link.id}>
               <a
-                href={link.id === 'cursos' || link.id === 'contacto' ?  `/${link.id}` : `/#${link.id}`}
+                href={link.id === 'cursos' || link.id === 'contacto' ? `/${link.id}` : `/#${link.id}`}
                 className={active === link.id ? 'active' : ''}
                 onClick={handleNavClick(link.id)}
               >
@@ -142,17 +154,43 @@ export default function Header() {
             </ul>
           </li>
 
-          <li>
-            <Link to="/professor" onClick={closeAll}>
-              Área do Professor
-            </Link>
-          </li>
+          {papel === 'admin' && (
+            <li>
+              <Link to="/admin" onClick={closeAll}>
+                Admin
+              </Link>
+            </li>
+          )}
 
-          <li>
-            <Link to="/aluno" onClick={closeAll}>
-              Área do Aluno
-            </Link>
-          </li>
+          {(papel === 'professor' || papel === 'admin') && (
+            <li>
+              <Link to="/professor" onClick={closeAll}>
+                Área do Professor
+              </Link>
+            </li>
+          )}
+
+          {papel === 'aluno' && (
+            <li>
+              <Link to="/aluno" onClick={closeAll}>
+                Área do Aluno
+              </Link>
+            </li>
+          )}
+
+          {papel ? (
+            <li>
+              <button type="button" className="dropdown-toggle" onClick={sair}>
+                Sair ({NOMES_PAPEL[papel] || papel})
+              </button>
+            </li>
+          ) : (
+            <li>
+              <Link to="/login" onClick={closeAll}>
+                Entrar
+              </Link>
+            </li>
+          )}
         </ul>
       </nav>
 
