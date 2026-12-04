@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import AgendaAluno from "./AgendaAluno";
 import DashboardAluno from "./DashboardAluno";
-
+import "./Aluno.css";
 const ORDEM = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 const AULAS = {
@@ -128,7 +128,7 @@ function PdfEmbed({ url, titulo }) {
 // Carrega a API do leitor do YouTube uma única vez
 function carregarYTApi() {
   if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-  if (window._ytPromise) return window.__ytPromise;
+  if (window._ytPromise) return window._ytPromise;
   window.__ytPromise = new Promise((resolve) => {
     const anterior = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
@@ -141,7 +141,6 @@ function carregarYTApi() {
   });
   return window.__ytPromise;
 }
-
 // Vídeo dentro do site. Pára antes do fim e tapa o leitor
 function VideoEmbed({ url, titulo }) {
   const yt = lerYoutube(url);
@@ -347,23 +346,31 @@ export default function Aluno() {
 
   if (!aluno) {
     return (
-      <div style={{ padding: "90px 20px 20px" }}>
+      <div className="aluno-container">
         <h2>Área do aluno</h2>
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email"
-        />
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Palavra-passe"
-          onKeyDown={(e) => e.key === "Enter" && entrar()}
-        />
-        <button onClick={entrar}>Entrar</button>
-        {erro && <p style={{ color: "red" }}>{erro}</p>}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            entrar();
+          }}
+        >
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Email"
+            required
+          />
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Palavra-passe"
+            required
+          />
+          {erro && <p className="aluno-erro">{erro}</p>}
+          <button type="submit">Entrar</button>
+        </form>
       </div>
     );
   }

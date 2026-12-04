@@ -10,34 +10,73 @@ const SECRET = process.env.JWT_SECRET;
 if (!SECRET || SECRET.length < 32) {
   throw new Error('JWT_SECRET em falta ou com menos de 32 caracteres');
 }
+
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 const ADMIN_PASSWORD_HASH = (process.env.ADMIN_PASSWORD_HASH || '').trim();
+const PROF_EMAIL = (process.env.PROFESSOR_EMAIL || '').trim().toLowerCase();
+const PROF_HASH = (process.env.PROFESSOR_PASSWORD_HASH || '').trim();
 
 /* ---------- Limite de tentativas (usar nas rotas de login) ---------- */
 export const limiteLogin = rateLimit({
   windowMs: 60 * 1000,
-  max: 5,
+  max: 10,
   message: { error: 'Demasiadas tentativas. Espera um minuto.' },
 });
 
-/* ---------- Admin ---------- */
+/* ---------- Login unificado: admin, professor e aluno ---------- */
 export async function login(req, res) {
-  const { email, password } = req.body || {};
-  const emailLimpo = (email || '').trim().toLowerCase();
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
 
-  if (!ADMIN_EMAIL || emailLimpo !== ADMIN_EMAIL) {
-    return res.status(401).json({ error: 'Credenciais inválidas' });
+  if (!email || !password || email.length > 200 || password.length > 100) {
+    return res.status(400).json({ error: 'Email e palavra-passe obrigatórios' });
   }
 
-  const valid = await bcrypt.compare(password || '', ADMIN_PASSWORD_HASH);
-  if (!valid) {
-    return res.status(401).json({ error: 'Credenciais inválidas' });
-  }
+  try {
+    // 1) Contas definidas no .env (admin e professor)
+    const contas = [
+      { papel: 'admin', email: ADMIN_EMAIL, hash: ADMIN_PASSWORD_HASH },
+      { papel: 'professor', email: PROF_EMAIL, hash: PROF_HASH },
+    ];
+    const conta = contas.find((c) => c.email && c.hash && c.email === email);
 
-  const token = jwt.sign({ email: emailLimpo, papel: 'admin' }, SECRET, { expiresIn: '7d' });
-  res.json({ token });
+    if (conta) {
+      const ok = await bcrypt.compare(password, conta.hash);
+      if (!ok) return res.status(401).json({ error: 'Credenciais inválidas' });
+      const token = jwt.sign({ email, papel: conta.papel }, SECRET, { expiresIn: '7d' });
+      return res.json({ token, papel: conta.papel });
+    }
+
+
+    // 2) Alunos guardados na base de dados
+    const { rows } = await pool.query(
+      `SELECT id, nome, email, nivel_cefr, password_hash
+         FROM alunos
+        WHERE LOWER(email) = $1 AND ativo = true`,
+      [email]
+    );
+    const a = rows[0];
+    const ok = a?.password_hash ? await bcrypt.compare(password, a.password_hash) : false;
+    if (!ok) return res.status(401).json({ error: 'Credenciais inválidas' });
+
+    const token = jwt.sign(
+      { id: a.id, nome: a.nome, papel: 'aluno', tipo: 'aluno' },
+      SECRET,
+      { expiresIn: '7d' }
+    );
+    return res.json({
+      token,
+      papel: 'aluno',
+      nome: a.nome,
+      aluno: { id: a.id, nome: a.nome, email: a.email, nivel_cefr: a.nivel_cefr },
+    });
+  } catch (e) {
+    console.error('login:', e);
+    return res.status(500).json({ error: 'Erro no servidor' });
+  }
 }
 
+/* ---------- Leitura/validação de token ---------- */
 function lerToken(req) {
   const authHeader = req.headers.authorization;
   const token = authHeader && authHeader.split(' ')[1];
@@ -53,16 +92,34 @@ function lerToken(req) {
 export function verificarToken(req, res, next) {
   const decoded = lerToken(req);
   if (!decoded) return res.status(401).json({ error: 'Token inválido ou em falta' });
-  if (!['admin', 'professor'].includes(decoded.papel)) return res.status(403).json({ error: 'Sem permissão' });
+  if (!['admin', 'professor'].includes(decoded.papel)) {
+    return res.status(403).json({ error: 'Sem permissão' });
+  }
   req.user = decoded;
   next();
 }
+// Só admin
+export function verificarAdmin(req, res, next) {
+  const d = lerToken(req);
+  if (!d || d.papel !== 'admin') {
+    return res.status(401).json({ error: 'Sessão inválida' });
+  }
+  req.user = d;
+  next();
+}
+// Protege as rotas de professor (aceita professor E admin)
+export function verificarProfessor(req, res, next) {
+  const d = lerToken(req);
+  if (!d || !['professor', 'admin'].includes(d.papel)) {
+    return res.status(401).json({ error: 'Sessão inválida' });
+  }
+  req.user = d;
+  next();
+}
 
-/* ---------- Alunos ---------- */
 // Protege as rotas do aluno; o nome vem do token, nunca do pedido
 export function verificarAluno(req, res, next) {
   const decoded = lerToken(req);
-  // Aceita tokens com "papel" ou "tipo" (compatível com alunoAuth.js)
   if (!decoded || (decoded.papel !== 'aluno' && decoded.tipo !== 'aluno')) {
     return res.status(401).json({ error: 'Sessão inválida' });
   }
@@ -70,7 +127,18 @@ export function verificarAluno(req, res, next) {
   next();
 }
 
-// POST { email, password }  (a palavra-passe é comparada com alunos.password_hash)
+/* ---------- Logins separados (continuam a funcionar) ---------- */
+export async function loginProfessor(req, res) {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  const ok =
+    PROF_EMAIL && PROF_HASH && email === PROF_EMAIL &&
+    (await bcrypt.compare(password, PROF_HASH));
+  if (!ok) return res.status(401).json({ error: 'Credenciais inválidas' });
+  const token = jwt.sign({ email, papel: 'professor' }, SECRET, { expiresIn: '7d' });
+  res.json({ token });
+}
+
 export async function loginAluno(req, res) {
   const email = String(req.body?.email || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
@@ -87,7 +155,6 @@ export async function loginAluno(req, res) {
       [email]
     );
     const a = rows[0];
-
     const ok = a?.password_hash ? await bcrypt.compare(password, a.password_hash) : false;
     if (!ok) return res.status(401).json({ error: 'Email ou palavra-passe inválidos' });
 
@@ -107,7 +174,8 @@ export async function loginAluno(req, res) {
   }
 }
 
-// Admin cria aluno. POST { nome, email, password? [, nivel_cefr, telefone, idade] }
+/* ---------- Criar aluno ---------- */
+// POST { nome, email, password? [, nivel_cefr, telefone, idade] }
 // Se não enviares password, é gerada uma. Aparece UMA vez; na base fica só o hash.
 export async function criarAluno(req, res) {
   const nome = String(req.body?.nome || '').trim();
@@ -174,25 +242,4 @@ export async function atualizarAula(req, res) {
     console.error(e);
     res.status(500).json({ error: 'Erro ao atualizar' });
   }
-}
-const PROF_EMAIL = (process.env.PROFESSOR_EMAIL || '').trim().toLowerCase();
-const PROF_HASH = (process.env.PROFESSOR_PASSWORD_HASH || '').trim();
-
-export async function loginProfessor(req, res) {
-  const email = String(req.body?.email || '').trim().toLowerCase();
-  const password = String(req.body?.password || '');
-  const ok = PROF_EMAIL && PROF_HASH && email === PROF_EMAIL &&
-    (await bcrypt.compare(password, PROF_HASH));
-  if (!ok) return res.status(401).json({ error: 'Credenciais inválidas' });
-  const token = jwt.sign({ email, papel: 'professor' }, SECRET, { expiresIn: '7d' });
-  res.json({ token });
-}
-
-export function verificarProfessor(req, res, next) {
-  const d = lerToken(req);
-  if (!d || !['professor', 'admin'].includes(d.papel)) {
-    return res.status(401).json({ error: 'Sessão inválida' });
-  }
-  req.user = d;
-  next();
 }
