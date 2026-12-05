@@ -1,7 +1,4 @@
 {
-  "functions": {
-    "api/handler.cjs": { "includeFiles": "api/**" }
-  },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/handler" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
