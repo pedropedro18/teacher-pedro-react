@@ -105,3 +105,39 @@
   .lp-btn { transition: none; }
   .lp-btn:hover { transform: none; }
 }
+/* Texto claro no hero */
+.lp-hero h1,
+.lp-hero h2,
+.lp-hero h3,
+.lp-hero strong {
+  color: #ffffff;
+}
+
+.lp-hero p {
+  color: #dbe6ff;
+}
+
+/* Secção de inscrição (também de fundo azul) */
+.lp-inscricao h2,
+.lp-inscricao h3 {
+  color: #ffffff;
+}
+
+/* Lista com barras amarelas, se estiver sobre fundo azul */
+.lp-hero .lp-pontos b {
+  color: #ffffff;
+}
+.lp-hero .lp-pontos span {
+  color: #dbe6ff;
+}
+#sobre,
+#sobre *,
+.lp-sobre,
+.lp-sobre * {
+  color: #ffffff !important;
+}
+
+#sobre .lp-pontos span,
+.lp-sobre .lp-pontos span {
+  color: #dbe6ff !important;
+}

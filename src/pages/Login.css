@@ -54,3 +54,14 @@
   font-size: 0.9rem;
   text-align: center;
 }
+#sobre h2,
+#sobre h3,
+#sobre p,
+#sobre b {
+  color: #ffffff;
+}
+
+#sobre .lp-intro,
+#sobre .lp-pontos span {
+  color: #dbe6ff;
+}
