@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import AgendaAluno from "./AgendaAluno";
 import DashboardAluno from "./DashboardAluno";
 import "./Aluno.css";
@@ -128,7 +129,7 @@ function PdfEmbed({ url, titulo }) {
 // Carrega a API do leitor do YouTube uma única vez
 function carregarYTApi() {
   if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-  if (window._ytPromise) return window._ytPromise;
+  if (window.__ytPromise) return window._ytPromise;
   window.__ytPromise = new Promise((resolve) => {
     const anterior = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
@@ -141,6 +142,7 @@ function carregarYTApi() {
   });
   return window.__ytPromise;
 }
+
 // Vídeo dentro do site. Pára antes do fim e tapa o leitor
 function VideoEmbed({ url, titulo }) {
   const yt = lerYoutube(url);
@@ -287,6 +289,8 @@ export default function Aluno() {
   const [token, setToken] = useState("");
   const [materiais, setMateriais] = useState([]);
   const [erroMateriais, setErroMateriais] = useState("");
+  const [testes, setTestes] = useState([]);
+  const [resultados, setResultados] = useState([]);
 
   // Carrega os materiais do aluno depois do login
   useEffect(() => {
@@ -312,6 +316,26 @@ export default function Aluno() {
       });
   }, [aluno, token]);
 
+  // Carrega os testes do nível do aluno e os resultados anteriores
+  useEffect(() => {
+    if (!aluno) return;
+    const nome = aluno.nome || aluno.aluno || "";
+
+    if (aluno.nivel_cefr) {
+      fetch(`/api/testes?nivel=${encodeURIComponent(aluno.nivel_cefr)}`)
+        .then((r) => (r.ok ? r.json() : []))
+        .then((d) => setTestes(Array.isArray(d) ? d : []))
+        .catch(() => setTestes([]));
+    }
+
+    if (nome) {
+      fetch(`/api/testes/resultados?aluno=${encodeURIComponent(nome)}`)
+        .then((r) => (r.ok ? r.json() : []))
+        .then((d) => setResultados(Array.isArray(d) ? d : []))
+        .catch(() => setResultados([]));
+    }
+  }, [aluno]);
+
   const entrar = async () => {
     setErro("");
     try {
@@ -329,8 +353,11 @@ export default function Aluno() {
         );
         return;
       }
+      const dadosAluno = data.aluno || data;
       setToken(data.token || data.aluno?.token || "");
-      setAluno(data.aluno || data);
+      setAluno(dadosAluno);
+      // O componente TesteAluno usa este nome para guardar os resultados
+      localStorage.setItem("aluno_nome", dadosAluno.nome || dadosAluno.aluno || "");
     } catch (e) {
       console.error(e);
       setErro("Erro ao entrar: " + e.message);
@@ -341,7 +368,10 @@ export default function Aluno() {
     setAluno(null);
     setToken("");
     setMateriais([]);
+    setTestes([]);
+    setResultados([]);
     setPassword("");
+    localStorage.removeItem("aluno_nome");
   };
 
   if (!aluno) {
@@ -378,6 +408,15 @@ export default function Aluno() {
   const nomeAluno = aluno.nome || aluno.aluno || "";
   const niveis = ORDEM.filter((n) => n === aluno.nivel_cefr);
 
+  // Melhor nota de cada teste
+  const melhorNota = {};
+  resultados.forEach((r) => {
+    const chave = `${r.competencia}|${r.titulo}`;
+    if (melhorNota[chave] === undefined || r.nota > melhorNota[chave]) {
+      melhorNota[chave] = r.nota;
+    }
+  });
+
   const cartao = {
     display: "block",
     width: "100%",
@@ -399,6 +438,29 @@ export default function Aluno() {
       />
 
       <AgendaAluno nomeAluno={nomeAluno} />
+
+      <section style={{ display: "block", marginBottom: 24 }}>
+        <h3>Testes</h3>
+        {testes.length === 0 && <p>Ainda não há testes para o teu nível.</p>}
+        {testes.map((t) => {
+          const nota = melhorNota[`${t.competencia}|${t.titulo}`];
+          return (
+            <div key={t.id} style={cartao}>
+              <h4 style={{ margin: "0 0 6px" }}>
+                {t.competencia}: {t.titulo} ({t.nivel})
+              </h4>
+              <p style={{ margin: "0 0 8px" }}>
+                {nota === undefined
+                  ? "Ainda não fizeste este teste."
+                  : `Melhor nota: ${nota}%${nota >= t.nota_minima ? " (aprovado)" : ""}`}
+              </p>
+              <Link to={`/teste/${t.id}`} style={{ color: "#ffd27a", fontWeight: 600 }}>
+                {nota === undefined ? "Fazer teste" : "Repetir teste"}
+              </Link>
+            </div>
+          );
+        })}
+      </section>
 
       <section style={{ display: "block", marginBottom: 24 }}>
         <h3>Materiais</h3>

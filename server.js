@@ -3,6 +3,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import express from 'express';
 import cors from 'cors';
+import pg from 'pg';
+import testesRouter from "./testes.js";
 
 // ---------- Autenticação ----------
 import {
@@ -38,6 +40,12 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Ligação ao Neon (usada pelos testes)
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false },
+});
+
 app.set('trust proxy', 1); // necessário na Vercel/Render para o limite de tentativas
 app.use(cors());
 app.use(express.json());
@@ -55,6 +63,9 @@ app.post('/api/aluno/login', limiteLogin, loginAluno); // aluno
 // ---- Aluno (token de aluno) ----
 app.get('/api/aluno/aulas', verificarAluno, minhasAulas);
 app.get('/api/alunos/me', verificarAluno, meuPerfil);
+
+// ---- Testes (sistema de avaliação) ----
+app.use('/api/testes', testesRouter(pool));
 
 // ---- Admin (só admin): gestão de professores ----
 app.use('/api/professores', verificarAdmin, professoresRouter);

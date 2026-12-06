@@ -7,6 +7,7 @@ import Header from './header';
 import Contacto from './pages/Contacto';
 import Chat from './Chat';
 import Admin from './pages/Admin';
+import TesteAluno from "./TesteAluno";
 import Cursos from './Cursos';
 import Professor from './pages/Professor';
 import Aulas from './Aulas';
@@ -40,7 +41,7 @@ function App() {
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/materiais" element={<Materiais />} />
         <Route path="/contacto" element={<Contacto />} />
-
+        <Route path="/teste/:id" element={<TesteAluno />} />
         <Route path="/exercicios-ingles" element={<Navigate to="/exercicios" replace />} />
         <Route path="/exercicios-temas" element={<Navigate to="/temas" replace />} />
 
