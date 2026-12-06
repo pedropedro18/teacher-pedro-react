@@ -1,23 +1,45 @@
 import { useEffect, useState } from 'react';
 
+// Procura o token de admin ou de professor (usa o nome que o teu login guarda)
+const lerToken = () =>
+  localStorage.getItem('tokenAdmin') ||
+  localStorage.getItem('tokenProfessor') ||
+  localStorage.getItem('token');
+
 function SubmissoesAdmin() {
   const [submissoes, setSubmissoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
-  const [notas, setNotas] = useState({});       // valor da nota por submissão (enquanto edita)
+  const [notas, setNotas] = useState({}); // valor da nota por submissão (enquanto edita)
   const [feedbacks, setFeedbacks] = useState({}); // valor do feedback por submissão (enquanto edita)
   const [salvando, setSalvando] = useState(null);
   const [mensagem, setMensagem] = useState('');
+  const [erroCarregar, setErroCarregar] = useState('');
 
   const carregarSubmissoes = async () => {
-    const token = localStorage.getItem('tokenAdmin'); // ajusta ao nome real usado no login admin
-    if (!token) return;
+    const token = lerToken();
+    if (!token) {
+      setErroCarregar('Sem sessão de professor. Sai e entra de novo.');
+      setCarregando(false);
+      return;
+    }
 
     setCarregando(true);
+    setErroCarregar('');
     try {
       const res = await fetch('/api/submissoes', {
         headers: { Authorization: `Bearer ${token}` },
       });
       const dados = await res.json();
+
+      if (!res.ok || !Array.isArray(dados)) {
+        setSubmissoes([]);
+        setErroCarregar(
+          (dados && (dados.erro || dados.error || dados.message)) ||
+            `Não foi possível carregar as submissões (${res.status}).`
+        );
+        return;
+      }
+
       setSubmissoes(dados);
 
       // pré-preenche os campos de edição com valores já existentes
@@ -31,6 +53,7 @@ function SubmissoesAdmin() {
       setFeedbacks(feedbacksIniciais);
     } catch (erro) {
       console.error('Erro ao carregar submissões:', erro);
+      setErroCarregar('Erro de ligação ao servidor.');
     } finally {
       setCarregando(false);
     }
@@ -41,7 +64,7 @@ function SubmissoesAdmin() {
   }, []);
 
   const corrigirSubmissao = async (id) => {
-    const token = localStorage.getItem('tokenAdmin');
+    const token = lerToken();
     if (!token) return;
 
     setSalvando(id);
@@ -83,8 +106,9 @@ function SubmissoesAdmin() {
     <div>
       <h2>Submissões dos alunos ({submissoes.length})</h2>
       {mensagem && <p style={{ color: '#7CFC00' }}>{mensagem}</p>}
+      {erroCarregar && <p style={{ color: '#ff8a8a' }}>{erroCarregar}</p>}
 
-      {submissoes.length === 0 ? (
+      {!erroCarregar && submissoes.length === 0 ? (
         <p>Ainda não há submissões.</p>
       ) : (
         <ul style={{ listStyle: 'none', padding: 0 }}>
@@ -109,11 +133,25 @@ function SubmissoesAdmin() {
               <p>
                 <strong>Resposta do aluno:</strong>
               </p>
-              <p style={{ whiteSpace: 'pre-wrap', background: '#222', padding: '0.5rem', borderRadius: '4px' }}>
+              <p
+                style={{
+                  whiteSpace: 'pre-wrap',
+                  background: '#222',
+                  padding: '0.5rem',
+                  borderRadius: '4px',
+                }}
+              >
                 {s.resposta}
               </p>
 
-              <div style={{ marginTop: '0.8rem', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+              <div
+                style={{
+                  marginTop: '0.8rem',
+                  display: 'flex',
+                  gap: '1rem',
+                  flexWrap: 'wrap',
+                }}
+              >
                 <div>
                   <label>
                     Nota:{' '}
@@ -150,11 +188,17 @@ function SubmissoesAdmin() {
                 disabled={salvando === s.id}
                 style={{ marginTop: '0.6rem' }}
               >
-                {salvando === s.id ? 'A guardar...' : s.corrigido ? 'Atualizar correção' : 'Corrigir'}
+                {salvando === s.id
+                  ? 'A guardar...'
+                  : s.corrigido
+                  ? 'Atualizar correção'
+                  : 'Corrigir'}
               </button>
 
               {s.corrigido && (
-                <span style={{ marginLeft: '0.8rem', color: '#7CFC00' }}>✓ Já corrigido</span>
+                <span style={{ marginLeft: '0.8rem', color: '#7CFC00' }}>
+                  (já corrigido)
+                </span>
               )}
             </li>
           ))}
