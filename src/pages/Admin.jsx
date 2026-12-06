@@ -3,7 +3,7 @@ import './Admin.css';
 import GestaoProfessores from '../GestaoProfessores';
 import ResultadosTestesAdmin from './ResultadosTestesAdmin';
 import AtividadePorAluno from './AtividadePorAluno';
-import AtividadePorAluno from './AtividadePorAluno';
+import AtribuirTeste from './AtribuirTeste';
 
 const API_URL = '/api/alunos';
 const LOGIN_PATH = '/login';
