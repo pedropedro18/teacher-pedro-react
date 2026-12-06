@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import './Admin.css';
 import GestaoProfessores from '../GestaoProfessores';
 import ResultadosTestesAdmin from './ResultadosTestesAdmin';
+import AtividadePorAluno from './AtividadePorAluno';
 
 const API_URL = '/api/alunos';
 const LOGIN_PATH = '/login';
@@ -396,6 +397,7 @@ export default function Admin() {
           </ul>
         )}
       </div>
+      <AtividadePorAluno alunos={listaAlunos} submissoes={listaSubmissoes} />
 <ResultadosTestesAdmin/>
       {isAdmin && <GestaoProfessores />}
     </div>
