@@ -66,6 +66,22 @@ app.get('/api/alunos/me', verificarAluno, meuPerfil);
 
 // ---- Testes (sistema de avaliação) ----
 app.use('/api/testes', testesRouter(pool));
+// ---- Resultados dos testes (só professor/admin) ----
+app.get('/api/resultados-testes', verificarProfessor, async (req, res) => {
+  try {
+    const r = await pool.query(
+      `SELECT r.id, r.aluno, r.nota, r.acertos, r.total, r.criado_em,
+              t.titulo, t.nivel, t.competencia, t.nota_minima
+       FROM resultados r JOIN testes t ON t.id = r.teste_id
+       ORDER BY r.criado_em DESC
+       LIMIT 200`
+    );
+    res.json(r.rows);
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ erro: 'Falha ao carregar resultados' });
+  }
+});
 
 // ---- Admin (só admin): gestão de professores ----
 app.use('/api/professores', verificarAdmin, professoresRouter);
