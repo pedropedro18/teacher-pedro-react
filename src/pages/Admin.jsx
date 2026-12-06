@@ -3,6 +3,7 @@ import './Admin.css';
 import GestaoProfessores from '../GestaoProfessores';
 import ResultadosTestesAdmin from './ResultadosTestesAdmin';
 import AtividadePorAluno from './AtividadePorAluno';
+import AtividadePorAluno from './AtividadePorAluno';
 
 const API_URL = '/api/alunos';
 const LOGIN_PATH = '/login';
@@ -398,6 +399,7 @@ export default function Admin() {
         )}
       </div>
       <AtividadePorAluno alunos={listaAlunos} submissoes={listaSubmissoes} />
+<AtribuirTeste alunos={listaAlunos} />
 <ResultadosTestesAdmin/>
       {isAdmin && <GestaoProfessores />}
     </div>

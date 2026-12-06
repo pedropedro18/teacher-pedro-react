@@ -5,6 +5,7 @@ import express from 'express';
 import cors from 'cors';
 import pg from 'pg';
 import testesRouter from "./testes.js";
+import atribuicoesRouter from './src/pages/atribuicoes.js';
 
 // ---------- Autenticação ----------
 import {
@@ -66,6 +67,7 @@ app.get('/api/alunos/me', verificarAluno, meuPerfil);
 
 // ---- Testes (sistema de avaliação) ----
 app.use('/api/testes', testesRouter(pool));
+app.use('/api/testes-atribuidos', atribuicoesRouter(pool, { verificarProfessor, verificarAluno }));
 // ---- Resultados dos testes (só professor/admin) ----
 app.get('/api/resultados-testes', verificarProfessor, async (req, res) => {
   try {
