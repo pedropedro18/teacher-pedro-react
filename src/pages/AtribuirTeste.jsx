@@ -140,8 +140,9 @@ function AtribuirTeste({ alunos = [] }) {
                     </td>
                     <td style={td}>
                       {wa && (
-                        <a href={wa} target="_blank" rel="noreferrer">
-                          WhatsApp
+                        <a href={wa} target="_blank" rel="noreferrer" style={{ color: '#7CFC00' }}>
+                      WhatsApp
+
                         </a>
                       )}{' '}
                       <button type="button" onClick={() => cancelar(a.id)}>
