@@ -361,22 +361,30 @@ export default function Aluno() {
   }, [aluno, token]);
 
   // Marca ou desmarca uma aula como concluída
-  const alternarAula = async (nivel, aula, feita) => {
-    try {
-      const r = await fetch("/api/aulas-concluidas", {
-        method: feita ? "DELETE" : "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ nivel, aula }),
-      });
-      console.log("aulas-concluidas:", r.status);
-      await carregarConcluidas();
-    } catch (e) {
-      console.error(e);
+ const alternarAula = async (nivel, aula, feita) => {
+  try {
+    const r = await fetch("/api/aulas-concluidas", {
+      method: feita ? "DELETE" : "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ nivel, aula }),
+    });
+    console.log("aulas-concluidas:", r.status);
+
+    if (!feita && r.ok) {
+      const d = await r.json();
+      if (d.subiu) {
+        setAluno((a) => ({ ...a, nivel_cefr: d.novoNivel }));
+        alert(`Parabéns! Subiste para o nível ${d.novoNivel}!`);
+      }
     }
-  };
+    await carregarConcluidas();
+  } catch (e) {
+    console.error(e);
+  }
+};
 
   const entrar = async () => {
     setErro("");
