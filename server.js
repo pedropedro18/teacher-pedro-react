@@ -6,7 +6,7 @@ import cors from 'cors';
 import pg from 'pg';
 import testesRouter from "./testes.js";
 import atribuicoesRouter from './src/pages/atribuicoes.js';
-import percursoRouter from './backend/percurso.js';
+import percursoRouter from './backend/percursos.js';
 
 // ---------- Autenticação ----------
 import {
