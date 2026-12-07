@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import AgendaAluno from "./AgendaAluno";
 import DashboardAluno from "./DashboardAluno";
 import "./Aluno.css";
+import Percurso from "./Percurso";
 const ORDEM = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 const AULAS = {
@@ -129,7 +130,7 @@ function PdfEmbed({ url, titulo }) {
 // Carrega a API do leitor do YouTube uma única vez
 function carregarYTApi() {
   if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-  if (window.__ytPromise) return window._ytPromise;
+  if (window.__ytPromise) return window.__ytPromise;
   window.__ytPromise = new Promise((resolve) => {
     const anterior = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
@@ -417,6 +418,11 @@ export default function Aluno() {
     }
   });
 
+  const concluidas = testes.filter((t) => {
+    const nota = melhorNota[`${t.competencia}|${t.titulo}`];
+    return nota !== undefined && nota >= t.nota_minima;
+  }).length;
+
   const cartao = {
     display: "block",
     width: "100%",
@@ -438,7 +444,13 @@ export default function Aluno() {
       />
 
       <AgendaAluno nomeAluno={nomeAluno} />
+<AgendaAluno nomeAluno={nomeAluno} />
 
+<Percurso
+  nivel={aluno.nivel_cefr || "A1"}
+  concluidas={concluidas}
+  total={(AULAS[aluno.nivel_cefr] || []).length}
+/>
       <section style={{ display: "block", marginBottom: 24 }}>
         <h3>Testes</h3>
         {testes.length === 0 && <p>Ainda não há testes para o teu nível.</p>}

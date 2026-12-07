@@ -61,3 +61,45 @@
   font-size: 0.9rem;
   text-align: center;
 }
+#percurso {
+  max-width: 760px;
+  margin-bottom: 24px;
+}
+.percurso-lista {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+}
+.percurso-etapa {
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  opacity: 0.6;
+}
+.percurso-etapa.feito {
+  opacity: 1;
+}
+.percurso-etapa.atual {
+  opacity: 1;
+  background: rgba(255, 210, 122, 0.25);
+  border: 1px solid #ffd27a;
+}
+.percurso-icone {
+  margin-right: 8px;
+}
+.percurso-barra {
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.percurso-barra-fill {
+  height: 100%;
+  background: #ffd27a;
+  transition: width 0.4s;
+}
+.percurso-texto {
+  margin: 4px 0;
+}
