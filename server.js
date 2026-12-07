@@ -60,7 +60,6 @@ app.use(express.json());
 app.post('/api/login', limiteLogin, login); // admin, professor e aluno
 app.post('/api/professor/login', limiteLogin, loginProfessor); // professor
 app.post('/api/aluno/login', limiteLogin, loginAluno); // aluno
-app.use('/api', require('./api/percurso'));
 // ---- Aluno (token de aluno) ----
 app.get('/api/aluno/aulas', verificarAluno, minhasAulas);
 app.get('/api/alunos/me', verificarAluno, meuPerfil);
