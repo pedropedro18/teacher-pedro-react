@@ -6,7 +6,6 @@ import cors from 'cors';
 import pg from 'pg';
 import testesRouter from "./testes.js";
 import atribuicoesRouter from './src/pages/atribuicoes.js';
-import percursoRouter from './backend/percursos.js';
 
 // ---------- Autenticação ----------
 import {
@@ -51,7 +50,6 @@ const pool = new pg.Pool({
 app.set('trust proxy', 1); // necessário na Vercel/Render para o limite de tentativas
 app.use(cors());
 app.use(express.json());
-app.use('/api/percurso', percursoRouter(pool, { verificarAluno }));
 /* =====================================================================
    API
    A ORDEM IMPORTA: rotas específicas primeiro, routers genéricos depois.
