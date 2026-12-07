@@ -6,6 +6,7 @@ import cors from 'cors';
 import pg from 'pg';
 import testesRouter from "./testes.js";
 import atribuicoesRouter from './src/pages/atribuicoes.js';
+import aulasConcluidasRouter from './backend/aulasConcluidas.js'
 
 // ---------- Autenticação ----------
 import {
@@ -64,6 +65,7 @@ app.get('/api/aluno/aulas', verificarAluno, minhasAulas);
 app.get('/api/alunos/me', verificarAluno, meuPerfil);
 
 // ---- Testes (sistema de avaliação) ----
+app.use('/api/aulas-concluidas', aulasConcluidasRouter);
 app.use('/api/testes', testesRouter(pool));
 app.use('/api/testes-atribuidos', atribuicoesRouter(pool, { verificarProfessor, verificarAluno }));
 // ---- Resultados dos testes (só professor/admin) ----

@@ -130,7 +130,7 @@ function PdfEmbed({ url, titulo }) {
 // Carrega a API do leitor do YouTube uma única vez
 function carregarYTApi() {
   if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-  if (window.__ytPromise) return window.__ytPromise;
+  if (window._ytPromise) return window._ytPromise;
   window.__ytPromise = new Promise((resolve) => {
     const anterior = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
@@ -292,6 +292,7 @@ export default function Aluno() {
   const [erroMateriais, setErroMateriais] = useState("");
   const [testes, setTestes] = useState([]);
   const [resultados, setResultados] = useState([]);
+  const [aulasConcluidas, setAulasConcluidas] = useState([]);
 
   // Carrega os materiais do aluno depois do login
   useEffect(() => {
@@ -337,6 +338,46 @@ export default function Aluno() {
     }
   }, [aluno]);
 
+  // Carrega as aulas concluídas do aluno
+  const carregarConcluidas = async () => {
+    if (!token) return;
+    try {
+      const r = await fetch("/api/aulas-concluidas", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!r.ok) {
+        console.error("GET aulas-concluidas:", r.status);
+        return;
+      }
+      const d = await r.json();
+      setAulasConcluidas(Array.isArray(d) ? d : []);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  useEffect(() => {
+    if (aluno) carregarConcluidas();
+  }, [aluno, token]);
+
+  // Marca ou desmarca uma aula como concluída
+  const alternarAula = async (nivel, aula, feita) => {
+    try {
+      const r = await fetch("/api/aulas-concluidas", {
+        method: feita ? "DELETE" : "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ nivel, aula }),
+      });
+      console.log("aulas-concluidas:", r.status);
+      await carregarConcluidas();
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   const entrar = async () => {
     setErro("");
     try {
@@ -371,6 +412,7 @@ export default function Aluno() {
     setMateriais([]);
     setTestes([]);
     setResultados([]);
+    setAulasConcluidas([]);
     setPassword("");
     localStorage.removeItem("aluno_nome");
   };
@@ -407,7 +449,8 @@ export default function Aluno() {
   }
 
   const nomeAluno = aluno.nome || aluno.aluno || "";
-  const niveis = ORDEM.filter((n) => n === aluno.nivel_cefr);
+  const nivelAluno = String(aluno.nivel_cefr || "A1").toUpperCase();
+  const niveis = ORDEM.filter((n) => n === nivelAluno);
 
   // Melhor nota de cada teste
   const melhorNota = {};
@@ -418,10 +461,11 @@ export default function Aluno() {
     }
   });
 
-  const concluidas = testes.filter((t) => {
-    const nota = melhorNota[`${t.competencia}|${t.titulo}`];
-    return nota !== undefined && nota >= t.nota_minima;
-  }).length;
+  // Aulas concluídas do nível atual
+  const feitas = aulasConcluidas
+    .filter((a) => String(a.nivel).toUpperCase() === nivelAluno)
+    .map((a) => a.aula);
+  const concluidas = feitas.length;
 
   const cartao = {
     display: "block",
@@ -444,13 +488,13 @@ export default function Aluno() {
       />
 
       <AgendaAluno nomeAluno={nomeAluno} />
-<AgendaAluno nomeAluno={nomeAluno} />
 
-<Percurso
-  nivel={aluno.nivel_cefr || "A1"}
-  concluidas={concluidas}
-  total={(AULAS[aluno.nivel_cefr] || []).length}
-/>
+      <Percurso
+        nivel={nivelAluno}
+        concluidas={concluidas}
+        total={(AULAS[nivelAluno] || []).length}
+      />
+
       <section style={{ display: "block", marginBottom: 24 }}>
         <h3>Testes</h3>
         {testes.length === 0 && <p>Ainda não há testes para o teu nível.</p>}
@@ -494,14 +538,23 @@ export default function Aluno() {
       {niveis.map((n) => (
         <section key={n} style={{ display: "block", marginBottom: 24 }}>
           <h3>Nível {n}</h3>
-          {(AULAS[n] || []).map((a) => (
-            <div key={a.titulo} style={cartao}>
-              <h4 style={{ margin: "0 0 6px" }}>{a.titulo}</h4>
-              <p style={{ margin: "0 0 8px" }}>{a.texto}</p>
-              <button onClick={() => ouvir(a.texto)}>Ouvir leitura</button>
-              {a.audio && <audio controls src={a.audio} style={{ display: "block", marginTop: 8 }} />}
-            </div>
-          ))}
+          {(AULAS[n] || []).map((a) => {
+            const feita = feitas.includes(a.titulo);
+            return (
+              <div key={a.titulo} style={cartao}>
+                <h4 style={{ margin: "0 0 6px" }}>
+                  {feita ? "✅ " : ""}
+                  {a.titulo}
+                </h4>
+                <p style={{ margin: "0 0 8px" }}>{a.texto}</p>
+                <button onClick={() => ouvir(a.texto)}>Ouvir leitura</button>{" "}
+                <button onClick={() => alternarAula(n, a.titulo, feita)}>
+                  {feita ? "Desmarcar" : "Marcar como concluída"}
+                </button>
+                {a.audio && <audio controls src={a.audio} style={{ display: "block", marginTop: 8 }} />}
+              </div>
+            );
+          })}
         </section>
       ))}
     </div>
