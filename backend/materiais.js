@@ -6,7 +6,7 @@ import { verificarAluno } from './alunoAuth.js';
 const router = express.Router();
 
 // ALUNO: materiais do nível do aluno (token do aluno). Fica antes de '/:id'.
-router.get('/aluno', verificarAluno, async (req, res) => {
+router.get('/aluno', verificarToken, async (req, res) => {
   try {
     const { rows } = await db.query(
       `SELECT id, titulo, descricao, link_pdf, link_video, nivel
