@@ -58,6 +58,23 @@ const ouvir = (texto) => {
   speechSynthesis.speak(u);
 };
 
+// Repete o pedido se o servidor falhar (erro 5xx ou sem ligação)
+const fetchComRepeticao = async (url, opcoes, tentativas = 3) => {
+  let ultimo;
+  for (let i = 0; i < tentativas; i++) {
+    try {
+      const r = await fetch(url, opcoes);
+      if (r.status < 500) return r; // sucesso ou erro normal (401, 429...)
+      ultimo = r;
+    } catch (e) {
+      ultimo = e;
+    }
+    if (i < tentativas - 1) await new Promise((ok) => setTimeout(ok, 2000));
+  }
+  if (ultimo instanceof Response) return ultimo;
+  throw ultimo;
+};
+
 // Extrai o id, o tempo de início (t / start) e o tempo de fim (end) de um link do YouTube
 const lerYoutube = (url) => {
   try {
@@ -130,7 +147,7 @@ function PdfEmbed({ url, titulo }) {
 // Carrega a API do leitor do YouTube uma única vez
 function carregarYTApi() {
   if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-  if (window._ytPromise) return window.__ytPromise;
+  if (window.__ytPromise) return window.__ytPromise;
   window.__ytPromise = new Promise((resolve) => {
     const anterior = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
@@ -286,6 +303,7 @@ export default function Aluno() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [erro, setErro] = useState("");
+  const [aEntrar, setAEntrar] = useState(false);
   const [aluno, setAluno] = useState(null);
   const [token, setToken] = useState("");
   const [materiais, setMateriais] = useState([]);
@@ -437,14 +455,16 @@ export default function Aluno() {
   };
 
   const entrar = async () => {
+    if (aEntrar) return;
     setErro("");
+    setAEntrar(true);
     try {
-      const res = await fetch("/api/aluno/login", {
+      const res = await fetchComRepeticao("/api/aluno/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), password }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.log("login status:", res.status, data);
         setErro(
@@ -461,6 +481,8 @@ export default function Aluno() {
     } catch (e) {
       console.error(e);
       setErro("Erro ao entrar: " + e.message);
+    } finally {
+      setAEntrar(false);
     }
   };
 
@@ -501,7 +523,9 @@ export default function Aluno() {
             required
           />
           {erro && <p className="aluno-erro">{erro}</p>}
-          <button type="submit">Entrar</button>
+          <button type="submit" disabled={aEntrar}>
+            {aEntrar ? "A entrar..." : "Entrar"}
+          </button>
         </form>
       </div>
     );
