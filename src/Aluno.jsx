@@ -130,7 +130,7 @@ function PdfEmbed({ url, titulo }) {
 // Carrega a API do leitor do YouTube uma única vez
 function carregarYTApi() {
   if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-  if (window._ytPromise) return window._ytPromise;
+  if (window._ytPromise) return window.__ytPromise;
   window.__ytPromise = new Promise((resolve) => {
     const anterior = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
@@ -293,6 +293,7 @@ export default function Aluno() {
   const [testes, setTestes] = useState([]);
   const [resultados, setResultados] = useState([]);
   const [aulasConcluidas, setAulasConcluidas] = useState([]);
+  const [aulasVistas, setAulasVistas] = useState([]);
 
   // Carrega os materiais do aluno depois do login
   useEffect(() => {
@@ -360,31 +361,80 @@ export default function Aluno() {
     if (aluno) carregarConcluidas();
   }, [aluno, token]);
 
-  // Marca ou desmarca uma aula como concluída
- const alternarAula = async (nivel, aula, feita) => {
-  try {
-    const r = await fetch("/api/aulas-concluidas", {
-      method: feita ? "DELETE" : "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ nivel, aula }),
-    });
-    console.log("aulas-concluidas:", r.status);
-
-    if (!feita && r.ok) {
-      const d = await r.json();
-      if (d.subiu) {
-        setAluno((a) => ({ ...a, nivel_cefr: d.novoNivel }));
-        alert(`Parabéns! Subiste para o nível ${d.novoNivel}!`);
+  // Carrega as aulas vistas (ouviu a leitura ou o áudio)
+  const carregarVistas = async () => {
+    if (!token) return;
+    try {
+      const r = await fetch("/api/aulas-concluidas/vistas", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!r.ok) {
+        console.error("GET aulas vistas:", r.status);
+        return;
       }
+      const d = await r.json();
+      setAulasVistas(Array.isArray(d) ? d : []);
+    } catch (e) {
+      console.error(e);
     }
-    await carregarConcluidas();
-  } catch (e) {
-    console.error(e);
-  }
-};
+  };
+
+  useEffect(() => {
+    if (aluno) carregarVistas();
+  }, [aluno, token]);
+
+  // Regista que o aluno viu a aula (ouviu a leitura ou o áudio)
+  const marcarVista = async (nivel, aula) => {
+    const jaVista = aulasVistas.some(
+      (v) => String(v.nivel).toUpperCase() === String(nivel).toUpperCase() && v.aula === aula
+    );
+    if (jaVista) return;
+    setAulasVistas((v) => [...v, { nivel, aula }]);
+    try {
+      await fetch("/api/aulas-concluidas/vista", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ nivel, aula }),
+      });
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  // Marca ou desmarca uma aula como concluída
+  const alternarAula = async (nivel, aula, feita) => {
+    try {
+      const r = await fetch("/api/aulas-concluidas", {
+        method: feita ? "DELETE" : "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ nivel, aula }),
+      });
+      console.log("aulas-concluidas:", r.status);
+
+      if (!feita && !r.ok) {
+        const d = await r.json().catch(() => ({}));
+        alert(d.erro || "Não foi possível marcar a aula.");
+        return;
+      }
+
+      if (!feita && r.ok) {
+        const d = await r.json();
+        if (d.subiu) {
+          setAluno((a) => ({ ...a, nivel_cefr: d.novoNivel }));
+          alert(`Parabéns! Subiste para o nível ${d.novoNivel}!`);
+        }
+      }
+      await carregarConcluidas();
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   const entrar = async () => {
     setErro("");
@@ -421,6 +471,7 @@ export default function Aluno() {
     setTestes([]);
     setResultados([]);
     setAulasConcluidas([]);
+    setAulasVistas([]);
     setPassword("");
     localStorage.removeItem("aluno_nome");
   };
@@ -474,6 +525,11 @@ export default function Aluno() {
     .filter((a) => String(a.nivel).toUpperCase() === nivelAluno)
     .map((a) => a.aula);
   const concluidas = feitas.length;
+
+  // Aulas vistas do nível atual
+  const vistasNivel = aulasVistas
+    .filter((a) => String(a.nivel).toUpperCase() === nivelAluno)
+    .map((a) => a.aula);
 
   const cartao = {
     display: "block",
@@ -548,6 +604,8 @@ export default function Aluno() {
           <h3>Nível {n}</h3>
           {(AULAS[n] || []).map((a) => {
             const feita = feitas.includes(a.titulo);
+            const vista = vistasNivel.includes(a.titulo);
+            const bloqueado = !feita && !vista;
             return (
               <div key={a.titulo} style={cartao}>
                 <h4 style={{ margin: "0 0 6px" }}>
@@ -555,11 +613,30 @@ export default function Aluno() {
                   {a.titulo}
                 </h4>
                 <p style={{ margin: "0 0 8px" }}>{a.texto}</p>
-                <button onClick={() => ouvir(a.texto)}>Ouvir leitura</button>{" "}
-                <button onClick={() => alternarAula(n, a.titulo, feita)}>
+                <button
+                  onClick={() => {
+                    marcarVista(n, a.titulo);
+                    ouvir(a.texto);
+                  }}
+                >
+                  Ouvir leitura
+                </button>{" "}
+                <button
+                  disabled={bloqueado}
+                  title={bloqueado ? "Ouve a leitura ou o áudio primeiro" : ""}
+                  style={{ opacity: bloqueado ? 0.5 : 1, cursor: bloqueado ? "not-allowed" : "pointer" }}
+                  onClick={() => alternarAula(n, a.titulo, feita)}
+                >
                   {feita ? "Desmarcar" : "Marcar como concluída"}
                 </button>
-                {a.audio && <audio controls src={a.audio} style={{ display: "block", marginTop: 8 }} />}
+                {a.audio && (
+                  <audio
+                    controls
+                    src={a.audio}
+                    onPlay={() => marcarVista(n, a.titulo)}
+                    style={{ display: "block", marginTop: 8 }}
+                  />
+                )}
               </div>
             );
           })}
