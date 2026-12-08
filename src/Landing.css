@@ -141,3 +141,79 @@
 .lp-sobre .lp-pontos span {
   color: #dbe6ff !important;
 }
+/* ===== Hero tecnológico: azul-marinho com brilhos neon ===== */
+.lp .lp-hero {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(0, 170, 255, 0.35), transparent 45%),
+    radial-gradient(circle at 80% 70%, rgba(150, 80, 255, 0.35), transparent 50%),
+    linear-gradient(135deg, #040b2b 0%, #0a1a5c 55%, #06123a 100%);
+}
+
+/* grelha tecnológica */
+.lp .lp-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(80, 180, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(80, 180, 255, 0.08) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(circle at center, #000 30%, transparent 80%);
+  mask-image: radial-gradient(circle at center, #000 30%, transparent 80%);
+  pointer-events: none;
+}
+
+.lp .lp-hero .lp-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.lp .lp-hero h1 {
+  text-shadow: 0 0 24px rgba(0, 170, 255, 0.55);
+}
+
+/* orbes a flutuar */
+.lp-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: lp-float 6s ease-in-out infinite;
+}
+.lp-orb-rosa {
+  width: 90px; height: 90px; top: 10%; right: 12%;
+  background: radial-gradient(circle at 30% 30%, #ff7ab8, #c2185b);
+  box-shadow: 0 0 40px rgba(255, 90, 160, 0.6);
+}
+.lp-orb-azul {
+  width: 40px; height: 40px; top: 55%; left: 5%;
+  background: radial-gradient(circle at 30% 30%, #7fe3ff, #0288d1);
+  box-shadow: 0 0 25px rgba(0, 200, 255, 0.7);
+  animation-delay: 1.5s;
+}
+.lp-orb-roxo {
+  width: 56px; height: 56px; bottom: 8%; right: 40%;
+  background: radial-gradient(circle at 30% 30%, #d1a6ff, #6a1b9a);
+  box-shadow: 0 0 30px rgba(170, 100, 255, 0.6);
+  animation-delay: 3s;
+}
+
+@keyframes lp-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-18px); }
+}
+
+/* cartão de resumo em vidro */
+.lp .lp-hero .lp-resumo {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(120, 200, 255, 0.25);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 30px rgba(0, 170, 255, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-orb { animation: none; }
+}

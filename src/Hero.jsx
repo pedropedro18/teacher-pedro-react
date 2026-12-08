@@ -8,10 +8,8 @@ function useTypewriterLoop(text, typeSpeed = 50, deleteSpeed = 30, pauseTime = 1
     let timeout;
 
     if (!isDeleting && displayed === text) {
-      // terminou de escrever → espera e depois começa a apagar
       timeout = setTimeout(() => setIsDeleting(true), pauseTime);
     } else if (isDeleting && displayed === '') {
-      // terminou de apagar → recomeça a escrever
       timeout = setTimeout(() => setIsDeleting(false), 400);
     } else {
       const speed = isDeleting ? deleteSpeed : typeSpeed;
@@ -29,11 +27,15 @@ function useTypewriterLoop(text, typeSpeed = 50, deleteSpeed = 30, pauseTime = 1
 }
 
 export default function Hero() {
-  const fullText = "Aprenda inglês com o teacher Pedro";
-  const displayed = useTypewriterLoop(fullText, 50, 30, 1500);
+  const fullText = "FluentPath";
+  const displayed = useTypewriterLoop(fullText, 80, 40, 2000);
 
   return (
     <section id="inicio" className="hero">
+      <span className="orb orb-pink" aria-hidden="true"></span>
+      <span className="orb orb-blue" aria-hidden="true"></span>
+      <span className="orb orb-purple" aria-hidden="true"></span>
+
       <div className="hero-content">
         <span className="hero-badge">✓ Ensino certificado Maple Bear</span>
 
@@ -45,7 +47,9 @@ export default function Hero() {
           </span>
         </h1>
 
-        <p className="hero-subtitle">Aulas para todos os níveis, do A1 ao C2</p>
+        <p className="hero-subtitle">
+          Aprenda inglês do A1 ao C2 com o Teacher Pedro
+        </p>
 
         <div className="hero-buttons">
           <a href="/contacto" className="btn-primary">Marcar aula</a>
