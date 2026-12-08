@@ -27,7 +27,7 @@ router.get('/aluno', verificarToken, async (req, res) => {
 });
 
 // ADMIN: lista completa
-router.get('/', verificarAluno, async (req, res) => {
+router.get('/', verificarToken, async (req, res) => {
   try {
     const { rows } = await db.query(
       'SELECT id, titulo, descricao, link_pdf, link_video, nivel, data_criacao FROM materiais ORDER BY data_criacao DESC'
