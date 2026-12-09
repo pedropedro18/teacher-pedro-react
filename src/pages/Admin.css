@@ -234,3 +234,58 @@
   cursor: pointer;
   font-weight: 600;
 }
+/* ===== Aulas dos alunos ===== */
+.admin-aulas {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid #334155;
+}
+
+.admin-aulas h2 {
+  margin-bottom: 1rem;
+}
+
+.admin-aulas-select {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: none;
+  font-size: 14px;
+  color: #000;
+  background: #fff;
+  margin-bottom: 16px;
+}
+
+.aula-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+}
+
+.aula-data {
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}
+
+.aula-item button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #2980b9;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.aula-item button.aula-feita {
+  background: #7f8c8d;
+}
