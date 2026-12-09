@@ -6,6 +6,7 @@ import AtividadePorAluno from './AtividadePorAluno';
 import AtribuirTeste from './AtribuirTeste';
 import MateriaisAdmin from '../MateriaiasAdmin';
 import InscricoesAdmin from './InscricoesAdmin';
+import AulasAdmin from '../AulasAdmin';
 
 const API_URL = '/api/alunos';
 const LOGIN_PATH = '/login';
@@ -401,6 +402,7 @@ export default function Admin() {
         )}
       </div>
       <InscricoesAdmin />
+      <AulasAdmin alunos={alunos} />
       <AtividadePorAluno alunos={listaAlunos} submissoes={listaSubmissoes} />
 <AtribuirTeste alunos={listaAlunos} />
 <ResultadosTestesAdmin/>
