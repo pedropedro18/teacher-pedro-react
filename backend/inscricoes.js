@@ -83,8 +83,10 @@ router.post('/', limitarInscricoes, async (req, res) => {
     // Evita inscrições pendentes duplicadas para o mesmo email
     const existente = await pool.query(
       `SELECT referencia, valor_cents FROM inscricoes
-       WHERE lower(email) = $1 AND estado = 'pendente'`,
-      [emailLimpo]
+       WHERE lower(email) = $1
+       AND nivel IS NOT DISTINCT FROM $2
+        AND estado = 'pendente'`,
+      [emailLimpo, nivel || null]
     );
     if (existente.rows.length) {
       const { referencia, valor_cents } = existente.rows[0];
