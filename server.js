@@ -67,7 +67,7 @@ app.get('/api/alunos/me', verificarAluno, meuPerfil);
 
 // ---- Testes (sistema de avaliação) ----
 app.use('/api/aulas-concluidas', aulasConcluidasRouter);
-app.use('/api/inscricoes', inscricoesRouter(pool, { verificarProfessor}));
+app.use('/api/inscricoes', inscricoesRouter);
 app.use('/api/testes', testesRouter(pool));
 app.use('/api/testes-atribuidos', atribuicoesRouter(pool, { verificarProfessor, verificarAluno }));
 // ---- Resultados dos testes (só professor/admin) ----
