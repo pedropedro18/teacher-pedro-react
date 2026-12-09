@@ -5,6 +5,7 @@ import ResultadosTestesAdmin from './ResultadosTestesAdmin';
 import AtividadePorAluno from './AtividadePorAluno';
 import AtribuirTeste from './AtribuirTeste';
 import MateriaisAdmin from '../MateriaiasAdmin';
+import InscricoesAdmin from './InscricoesAdmin';
 
 const API_URL = '/api/alunos';
 const LOGIN_PATH = '/login';
