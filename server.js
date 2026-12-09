@@ -68,6 +68,30 @@ app.get('/api/alunos/me', verificarAluno, meuPerfil);
 // ---- Testes (sistema de avaliação) ----
 app.use('/api/aulas-concluidas', aulasConcluidasRouter);
 app.use('/api/inscricoes', inscricoesRouter);
+// ---- Inscrições: listar e marcar como pago (só admin) ----
+app.get('/api/inscricoes', verificarAdmin, async (req, res) => {
+  try {
+    const r = await pool.query('SELECT * FROM inscricoes ORDER BY id DESC');
+    res.json(r.rows);
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ erro: 'Falha ao carregar inscrições' });
+  }
+});
+
+app.put('/api/inscricoes/:id/pagar', verificarAdmin, async (req, res) => {
+  try {
+    const r = await pool.query(
+      "UPDATE inscricoes SET estado = 'pago' WHERE id = $1 RETURNING *",
+      [req.params.id]
+    );
+    if (r.rowCount === 0) return res.status(404).json({ erro: 'Inscrição não encontrada' });
+    res.json(r.rows[0]);
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ erro: 'Falha ao marcar como pago' });
+  }
+});
 app.use('/api/testes', testesRouter(pool));
 app.use('/api/testes-atribuidos', atribuicoesRouter(pool, { verificarProfessor, verificarAluno }));
 // ---- Resultados dos testes (só professor/admin) ----

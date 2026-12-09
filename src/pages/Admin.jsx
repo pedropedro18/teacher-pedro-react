@@ -400,6 +400,7 @@ export default function Admin() {
           </ul>
         )}
       </div>
+      <InscricoesAdmin />
       <AtividadePorAluno alunos={listaAlunos} submissoes={listaSubmissoes} />
 <AtribuirTeste alunos={listaAlunos} />
 <ResultadosTestesAdmin/>
