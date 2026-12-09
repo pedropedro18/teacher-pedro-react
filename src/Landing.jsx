@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import "./Landing.css";
+import Contacto from "./pages/Contacto";
 
-// Troca pelo teu número, com indicativo e sem + (ex.: 351912345678)
+// WhatsApp do Teacher Pedro (indicativo, sem +). Usado para enviar o comprovativo.
 const WHATSAPP = "244923030010";
+const API = import.meta.env.VITE_API_URL ?? "";
 
 // Usado só no formulário de inscrição (a lista completa com preços está em /cursos)
 const NIVEIS = [
@@ -15,9 +17,22 @@ const NIVEIS = [
   { cod: "C2", nome: "Proficiente" },
 ];
 
+const FORM_INICIAL = {
+  nome: "",
+  email: "",
+  telefone: "",
+  nivel: "A1",
+  mensagem: "",
+  website: "", // honeypot: fica escondido
+};
+
 export default function Landing() {
-  const [form, setForm] = useState({ nome: "", contacto: "", nivel: "A1", mensagem: "" });
+  const [form, setForm] = useState(FORM_INICIAL);
   const [erro, setErro] = useState("");
+  const [estado, setEstado] = useState("idle"); // idle | enviando | ok
+  const [pagamento, setPagamento] = useState(null);
+  const [jaExistia, setJaExistia] = useState(false);
+  const [copiado, setCopiado] = useState("");
   const { hash } = useLocation();
 
   // Quando a página abre com #inscricao (vindo de /cursos), desce até à secção
@@ -31,19 +46,72 @@ export default function Landing() {
 
   const atualizar = (campo) => (e) => setForm({ ...form, [campo]: e.target.value });
 
-  const enviar = (e) => {
+  const enviar = async (e) => {
     e.preventDefault();
-    if (!form.nome.trim() || !form.contacto.trim()) {
-      setErro("Preenche o nome e o contacto para te podermos responder.");
+    if (estado === "enviando") return;
+
+    if (!form.nome.trim() || !form.email.trim()) {
+      setErro("Preenche o nome e o email para podermos confirmar a tua inscrição.");
       return;
     }
+
     setErro("");
-    const texto =
-      `Olá, quero inscrever-me nas aulas de inglês.\n` +
-      `Nome: ${form.nome}\nContacto: ${form.contacto}\nNível: ${form.nivel}` +
-      (form.mensagem ? `\nMensagem: ${form.mensagem}` : "");
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
+    setEstado("enviando");
+
+    try {
+      const res = await fetch(`${API}/api/inscricoes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        setErro(data.erro || "Não foi possível enviar. Tenta novamente.");
+        setEstado("idle");
+        return;
+      }
+
+      setPagamento(data.pagamento || null);
+      setJaExistia(Boolean(data.jaExistia));
+      setEstado("ok");
+    } catch {
+      setErro("Sem ligação ao servidor. Verifica a internet e tenta novamente.");
+      setEstado("idle");
+    }
   };
+
+  const copiar = async (chave, texto) => {
+    try {
+      await navigator.clipboard.writeText(texto);
+      setCopiado(chave);
+      setTimeout(() => setCopiado(""), 1500);
+    } catch {
+      /* o utilizador pode copiar à mão */
+    }
+  };
+
+  const novaInscricao = () => {
+    setForm(FORM_INICIAL);
+    setPagamento(null);
+    setJaExistia(false);
+    setEstado("idle");
+  };
+
+  const linkComprovativo = pagamento
+    ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
+        `Olá, fiz a transferência da inscrição ${pagamento.referencia}. Envio o comprovativo.\nNome: ${form.nome}`
+      )}`
+    : "";
+
+  const dadosPagamento = pagamento
+    ? [
+        ["iban", "IBAN", pagamento.iban],
+        ["titular", "Titular", pagamento.titular],
+        ["valor", "Valor", `${pagamento.valor} ${pagamento.moeda || ""}`.trim()],
+        ["referencia", "Referência", pagamento.referencia],
+      ]
+    : [];
 
   return (
     <div className="lp">
@@ -70,7 +138,7 @@ export default function Landing() {
       </div>
 
       {/* Apresentação */}
-      <section className="lp-secao" id="contacto">
+      <section className="lp-secao" id="sobre">
         <div className="lp-wrap lp-sobre">
           <div>
             <h2>Um professor, um plano feito para ti</h2>
@@ -108,9 +176,9 @@ export default function Landing() {
           <h2>Como funciona a inscrição</h2>
           <p className="lp-intro">Três passos simples para começares.</p>
           <ol className="lp-passos">
-            <li><h3>Preenche a inscrição</h3><p>Diz-nos o teu nome, contacto e o nível que pretendes.</p></li>
-            <li><h3>Falamos contigo</h3><p>Respondemos no WhatsApp para confirmar o nível e combinar o horário.</p></li>
-            <li><h3>Começas a aprender</h3><p>Recebes acesso à Área do Aluno e marcas a primeira aula.</p></li>
+            <li><h3>Preenche a inscrição</h3><p>Diz-nos o teu nome, email e o nível que pretendes.</p></li>
+            <li><h3>Faz a transferência</h3><p>Recebes o IBAN e uma referência. Depois envias o comprovativo no WhatsApp.</p></li>
+            <li><h3>Começas a aprender</h3><p>Confirmamos o pagamento, damos-te acesso à Área do Aluno e marcamos a primeira aula.</p></li>
           </ol>
         </div>
       </section>
@@ -119,40 +187,97 @@ export default function Landing() {
       <section className="lp-secao lp-inscricao" id="inscricao">
         <div className="lp-wrap">
           <div>
-            <h2>Inscreve-te hoje</h2>
+            <h2>{estado === "ok" ? "Inscrição recebida" : "Inscreve-te hoje"}</h2>
             <p className="lp-intro">
-              Preenche o formulário e a tua mensagem segue diretamente para o WhatsApp do Teacher Pedro.
+              {estado === "ok"
+                ? "Falta só o pagamento para confirmares a tua vaga."
+                : "Preenche o formulário e recebes os dados para pagar por transferência bancária."}
             </p>
           </div>
-          <form className="lp-form" onSubmit={enviar} noValidate>
-            <label>
-              Nome completo
-              <input value={form.nome} onChange={atualizar("nome")} autoComplete="name" />
-            </label>
-            <label>
-              WhatsApp ou email
-              <input value={form.contacto} onChange={atualizar("contacto")} autoComplete="email" />
-            </label>
-            <label>
-              Nível
-              <select value={form.nivel} onChange={atualizar("nivel")}>
-                {NIVEIS.map((n) => (
-                  <option key={n.cod} value={n.cod}>{n.cod} – {n.nome}</option>
-                ))}
-                <option value="Não sei">Não sei o meu nível</option>
-              </select>
-            </label>
-            <label>
-              Mensagem (opcional)
-              <textarea value={form.mensagem} onChange={atualizar("mensagem")} />
-            </label>
-            {erro && <p className="lp-erro" role="alert">{erro}</p>}
-            <button type="submit" className="lp-btn lp-btn-azul">Enviar inscrição</button>
-            <p className="lp-nota">Vais abrir o WhatsApp com a mensagem já escrita. Só tens de enviar.</p>
-          </form>
+
+          {estado === "ok" ? (
+            <div className="lp-form lp-sucesso">
+              {jaExistia && (
+                <p className="lp-nota">
+                  Já tinhas uma inscrição pendente com este email. Estes são os dados para pagar.
+                </p>
+              )}
+
+              {pagamento && (
+                <dl className="lp-pagamento">
+                  {dadosPagamento.map(([chave, rotulo, valor]) => (
+                    <div key={chave} className="lp-pagamento-linha">
+                      <dt>{rotulo}</dt>
+                      <dd>{valor}</dd>
+                      <button type="button" onClick={() => copiar(chave, String(valor))}>
+                        {copiado === chave ? "Copiado" : "Copiar"}
+                      </button>
+                    </div>
+                  ))}
+                </dl>
+              )}
+
+              <p className="lp-nota">
+                Usa a referência na descrição da transferência. Depois envia o comprovativo no WhatsApp.
+              </p>
+
+              <a className="lp-btn lp-btn-azul" href={linkComprovativo} target="_blank" rel="noopener noreferrer">
+                Enviar comprovativo no WhatsApp
+              </a>
+              <button type="button" className="lp-btn lp-btn-contorno" onClick={novaInscricao}>
+                Fazer outra inscrição
+              </button>
+            </div>
+          ) : (
+            <form className="lp-form" onSubmit={enviar} noValidate>
+              <label>
+                Nome completo
+                <input value={form.nome} onChange={atualizar("nome")} autoComplete="name" />
+              </label>
+              <label>
+                Email
+                <input type="email" value={form.email} onChange={atualizar("email")} autoComplete="email" />
+              </label>
+              <label>
+                WhatsApp (opcional)
+                <input type="tel" value={form.telefone} onChange={atualizar("telefone")} autoComplete="tel" />
+              </label>
+              <label>
+                Nível
+                <select value={form.nivel} onChange={atualizar("nivel")}>
+                  {NIVEIS.map((n) => (
+                    <option key={n.cod} value={n.cod}>{n.cod} – {n.nome}</option>
+                  ))}
+                  <option value="nao-sei">Não sei o meu nível</option>
+                </select>
+              </label>
+              <label>
+                Mensagem (opcional)
+                <textarea value={form.mensagem} onChange={atualizar("mensagem")} maxLength={1000} />
+              </label>
+
+              {/* Honeypot: escondido de pessoas, bots preenchem */}
+              <input
+                name="website"
+                value={form.website}
+                onChange={atualizar("website")}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                style={{ position: "absolute", left: "-9999px" }}
+              />
+
+              {erro && <p className="lp-erro" role="alert">{erro}</p>}
+
+              <button type="submit" className="lp-btn lp-btn-azul" disabled={estado === "enviando"}>
+                {estado === "enviando" ? "A enviar…" : "Enviar inscrição"}
+              </button>
+              <p className="lp-nota">Depois de enviares, mostramos o IBAN e a referência para pagares.</p>
+            </form>
+          )}
         </div>
       </section>
-
+      <Contacto />
       <footer className="lp-rodape">
         <div className="lp-wrap">Teacher Pedro – Aulas de Inglês</div>
       </footer>

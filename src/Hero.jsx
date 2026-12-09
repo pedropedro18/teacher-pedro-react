@@ -52,7 +52,7 @@ export default function Hero() {
         </p>
 
         <div className="hero-buttons">
-          <a href="/contacto" className="btn-primary">Marcar aula</a>
+          <a href="/#inscricao" className="btn-primary">Marcar aula</a>
           <a href="/cursos" className="btn-secondary">Ver cursos</a>
         </div>
       </div>

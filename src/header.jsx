@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const SECTIONS = [
   { id: 'inicio', label: 'Início' },
-  { id: 'inscricao', label: 'Contacto' },
+  { id: 'inscricao', label: 'Inscrição' },
+  { id: 'contacto', label: 'Contacto' },
 ];
 
 const RESOURCES = [
@@ -98,14 +99,15 @@ function useActiveSection(ids, enabled) {
         return;
       }
 
-      observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) setActive(entry.target.id);
-          });
-        },
-        { rootMargin: '-40% 0px -55% 0px' }
-      );
+     observer = new IntersectionObserver(
+  (entries) => {
+    const visiveis = entries
+      .filter((e) => e.isIntersecting)
+      .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (visiveis.length) setActive(visiveis[0].target.id);
+  },
+  { rootMargin: '-40% 0px -55% 0px' }
+     );
       elements.forEach((el) => observer.observe(el));
     };
 

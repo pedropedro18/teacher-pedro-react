@@ -35,7 +35,7 @@ export default function Cursos() {
             <span className="course-preco">
               A partir de <strong>Kz {nivel.preco}</strong>/mês
             </span>
-            <a href="#contacto" className="course-btn">Inscrever-me</a>
+            <a href="#inscricao" className="btn-primary">Inscrever</a>
           </div>
         ))}
       </div>
