@@ -21,6 +21,7 @@ import BlogPost from './pages/BlogPost';
 import Suporte from './pages/Contacto';
 import RotaProtegida from './RotaProtegida';
 import { Analytics } from "@vercel/analytics/react";
+import AICenter from './AICenter.jsx';
 
 function App() {
   return (
@@ -44,6 +45,7 @@ function App() {
         <Route path="/teste/:id" element={<TesteAluno />} />
         <Route path="/exercicios-ingles" element={<Navigate to="/exercicios" replace />} />
         <Route path="/exercicios-temas" element={<Navigate to="/temas" replace />} />
+        <Route path="/ai-center" element={<RotaProtegida><AICenter /></RotaProtegida>} />
 
         <Route
           path="/admin/*"

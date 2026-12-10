@@ -4,6 +4,7 @@ import AgendaAluno from "./AgendaAluno";
 import DashboardAluno from "./DashboardAluno";
 import "./Aluno.css";
 import Percurso from "./Percurso";
+import AICenter from "./AICenter";
 const ORDEM = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 const AULAS = {
@@ -312,6 +313,7 @@ export default function Aluno() {
   const [resultados, setResultados] = useState([]);
   const [aulasConcluidas, setAulasConcluidas] = useState([]);
   const [aulasVistas, setAulasVistas] = useState([]);
+  const [mostrarAI, setMostrarAI] = useState(false);
 
   // Carrega os materiais do aluno depois do login
   useEffect(() => {
@@ -362,7 +364,8 @@ export default function Aluno() {
     if (!token) return;
     try {
       const r = await fetch("/api/aulas-concluidas", {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization: 
+          `Bearer ${token}` },
       });
       if (!r.ok) {
         console.error("GET aulas-concluidas:", r.status);
@@ -495,6 +498,7 @@ export default function Aluno() {
     setAulasConcluidas([]);
     setAulasVistas([]);
     setPassword("");
+    setMostrarAI(false);
     localStorage.removeItem("aluno_nome");
   };
 
@@ -574,6 +578,18 @@ export default function Aluno() {
         totalMateriais={materiais.length}
         onSair={sair}
       />
+
+      <div className="ai-box">
+        <button className="ai-toggle" onClick={() => setMostrarAI((v) => !v)}>
+          {mostrarAI ? "Fechar English AI Center" : "🤖 Abrir English AI Center"}
+        </button>
+
+        {mostrarAI && (
+          <div className="ai-panel">
+            <AICenter token={token} />
+          </div>
+        )}
+      </div>
 
       <AgendaAluno nomeAluno={nomeAluno} />
 

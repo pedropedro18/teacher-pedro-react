@@ -8,6 +8,8 @@ import testesRouter from "./testes.js";
 import atribuicoesRouter from './src/pages/atribuicoes.js';
 import aulasConcluidasRouter from './backend/aulasConcluidas.js'
 import inscricoesRouter from './backend/inscricoes.js';
+import aiRoute from "./backend/ai-route.js";
+
 
 // ---------- Autenticação ----------
 import {
@@ -64,6 +66,7 @@ app.post('/api/aluno/login', limiteLogin, loginAluno); // aluno
 // ---- Aluno (token de aluno) ----
 app.get('/api/aluno/aulas', verificarAluno, minhasAulas);
 app.get('/api/alunos/me', verificarAluno, meuPerfil);
+app.use("/api/ai", aiRoute);
 
 // ---- Testes (sistema de avaliação) ----
 app.use('/api/aulas-concluidas', aulasConcluidasRouter);

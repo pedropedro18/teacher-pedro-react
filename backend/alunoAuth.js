@@ -18,8 +18,7 @@ export async function loginAluno(req, res) {
       [String(email).trim()]
     );
     const aluno = rows[0];
-    console.log('Aluno encontrado?', !!aluno,'| tem hash?', !!aluno?.password_hash);
-console.log('FALHA 1: utilizador não encontrado', email);
+
     if (!aluno || !aluno.password_hash) {
       return res.status(401).json({ error: 'Credenciais inválidas' });
     }
@@ -29,8 +28,6 @@ console.log('FALHA 1: utilizador não encontrado', email);
     }
 
     const valido = await bcrypt.compare(password, aluno.password_hash);
-    console.log('Password correta?', valido);
-console.log('FALHA 1: utilizador não encontrado');
     if (!valido) {
       return res.status(401).json({ error: 'Credenciais inválidas' });
     }

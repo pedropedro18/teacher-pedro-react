@@ -103,3 +103,46 @@
 .percurso-texto {
   margin: 4px 0;
 }
+.ai-box {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  margin: 16px 0 24px;
+  text-align: left;
+}
+.ai-box .ai-toggle {
+  background: #0b8a55 !important;
+  color: #fff !important;
+  font-weight: 700;
+  border: 0 !important;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 1rem;
+  cursor: pointer;
+  width: auto;
+}
+.ai-panel {
+  margin-top: 14px;
+}
+
+.ai-box {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  margin: 16px 0 24px;
+  text-align: left;
+}
+.ai-box .ai-toggle {
+  background: #0b8a55 !important;
+  color: #fff !important;
+  font-weight: 700;
+  border: 0 !important;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 1rem;
+  cursor: pointer;
+  width: auto;
+}
+.ai-panel {
+  margin-top: 14px;
+}

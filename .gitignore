@@ -26,6 +26,7 @@ dist-ssr
 # Chaves e dados privados
 .env
 .env*
+!.env.example
 backup.sql
 *.sql
 
