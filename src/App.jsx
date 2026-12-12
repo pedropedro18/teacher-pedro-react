@@ -13,7 +13,6 @@ import Professor from './pages/Professor';
 import Aulas from './Aulas';
 import ExerciciosNiveis from './ExerciciosNiveis';
 import ExerciciosTemas from './ExerciciosTemas';
-import Fichas from './Fichas';
 import Aluno from './Aluno';
 import Login from './pages/Login';
 import Blog from './pages/Blog';
@@ -22,6 +21,8 @@ import Suporte from './pages/Contacto';
 import RotaProtegida from './RotaProtegida';
 import { Analytics } from "@vercel/analytics/react";
 import AICenter from './AICenter.jsx';
+import Desempenho from './pages/Desempenho';
+import TeacherAssistant from './TeacherAssistant';
 
 function App() {
   return (
@@ -35,7 +36,6 @@ function App() {
         <Route path="/aulas" element={<Aulas />} />
         <Route path="/exercicios" element={<ExerciciosNiveis />} />
         <Route path="/temas" element={<ExerciciosTemas />} />
-        <Route path="/fichas" element={<Fichas />} />
         <Route path="/aluno" element={<Aluno />} />
         <Route path="/suporte" element={<Suporte />} />
         <Route path="/blog" element={<Blog />} />
@@ -46,21 +46,31 @@ function App() {
         <Route path="/exercicios-ingles" element={<Navigate to="/exercicios" replace />} />
         <Route path="/exercicios-temas" element={<Navigate to="/temas" replace />} />
         <Route path="/ai-center" element={<RotaProtegida><AICenter /></RotaProtegida>} />
-
-        <Route
-          path="/admin/*"
-          element={
-            <RotaProtegida papeis={['admin']}>
-              <Admin />
-            </RotaProtegida>
-          }
-        />
+        <Route path="/desempenho" element={<Desempenho />} />
 
         <Route
           path="/professor/*"
           element={
             <RotaProtegida papeis={['professor', 'admin']}>
               <Professor />
+            </RotaProtegida>
+          }
+        />
+
+        <Route
+          path="/teacher-assistant"
+          element={
+            <RotaProtegida papeis={['professor', 'admin']}>
+              <TeacherAssistant />
+            </RotaProtegida>
+          }
+        />
+
+        <Route
+          path="/admin"
+          element={
+            <RotaProtegida papeis={['admin']}>
+              <Admin />
             </RotaProtegida>
           }
         />

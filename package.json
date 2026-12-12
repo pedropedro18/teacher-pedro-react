@@ -43,8 +43,6 @@
     "globals": "^17.7.0",
     "jest": "^30.5.1",
     "supertest": "^7.2.2"
-  },
-  "optionalDependencies": {
-    "@rolldown/binding-win32-x64-msvc": "^1.2.9"
   }
+
 }

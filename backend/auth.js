@@ -5,7 +5,8 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import rateLimit from 'express-rate-limit';
 import pool from './db.js'; // ajusta: o teu Pool do "pg" (Neon)
-
+const d = lerToken(req);
+console.log('token lido:', d, 'header:', req.headers.authorization);
 const SECRET = process.env.JWT_SECRET;
 if (!SECRET || SECRET.length < 32) {
   throw new Error('JWT_SECRET em falta ou com menos de 32 caracteres');
@@ -92,7 +93,7 @@ function lerToken(req) {
 export function verificarToken(req, res, next) {
   const decoded = lerToken(req);
   if (!decoded) return res.status(401).json({ error: 'Token inválido ou em falta' });
-  if (!['admin', 'professor'].includes(decoded.papel)) {
+  if (!['admin', 'professor'].includes(payload.papel)) {
     return res.status(403).json({ error: 'Sem permissão' });
   }
   req.user = decoded;

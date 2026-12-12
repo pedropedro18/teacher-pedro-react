@@ -32,13 +32,20 @@ function Login() {
       localStorage.setItem('papel', papel);
       if (data.nome) localStorage.setItem('nome', data.nome);
 
-      if (papel === 'aluno') {
-        navigate('/aluno'); // ajuste ao nome real da rota do aluno
-      } else if (papel === 'admin') {
-        navigate('/admin');
-      } else {
-        navigate('/professor');
-      }
+   console.log('login data:', data);
+
+const destinos = {
+  aluno: '/aluno',
+  admin: '/admin',
+  professor: '/professor',
+};
+
+const destino = destinos[papel];
+if (!destino) {
+  `setErro(Papel desconhecido: ${papel});`
+  return;
+}
+navigate(destino);
     } catch (err) {
       setErro('Erro de ligação ao servidor');
     }

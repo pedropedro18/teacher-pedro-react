@@ -1,12 +1,24 @@
 import http from "node:http";
-import handler from "./api/chat.js";
+import chat from "./backend/chat.js";
+import desempenho from "./api/desempenho.js";
+import ola from "./api/ola.js";
+
+const rotas = {
+  "/api/chat": chat,
+  "/api/desempenho": desempenho,
+  "/api/ola": ola,
+};
 
 http
   .createServer((req, res) => {
-    if (req.url !== "/api/chat") {
+    const url = new URL(req.url, "http://localhost");
+    const handler = rotas[url.pathname];
+
+    if (!handler) {
       res.statusCode = 404;
       return res.end();
     }
+
     let corpo = "";
     req.on("data", (c) => (corpo += c));
     req.on("end", () => {

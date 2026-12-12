@@ -250,13 +250,16 @@ export default function Header() {
             </li>
           )}
 
-          {isStaff && (
-            <li>
-              <Link to="/professor" onClick={closeAll}>
-                Área do Professor
-              </Link>
-            </li>
-          )}
+ {isStaff && (
+  <>
+    <li>
+      <Link to="/professor" onClick={closeAll}>Área do Professor</Link>
+    </li>
+    <li>
+      <Link to="/professor/teacher-assistant" onClick={closeAll}>Teacher Assistant</Link>
+    </li>
+  </>
+)}
 
           {role === 'aluno' && (
             <li>

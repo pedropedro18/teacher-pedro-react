@@ -1,0 +1,23 @@
+.teacher-assistant {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 110px 20px 40px; /* topo ajustado à altura do header */
+  color: #fff;
+}
+
+.teacher-assistant select,
+.teacher-assistant input,
+.teacher-assistant button {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+  margin: 0 8px 8px 0;
+}
+
+.teacher-assistant button {
+  background: #0ea5e9;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+}

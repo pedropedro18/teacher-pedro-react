@@ -6,7 +6,9 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': 'http://localhost:3000',
+      '/api/chat': 'http://localhost:3001',
+'/api/ola': 'http://localhost:3001',
+'/api': 'http://localhost:3000',
     },
   },
 });

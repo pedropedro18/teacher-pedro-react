@@ -39,7 +39,7 @@ const exigirAdmin = (req, res, next) => {
   const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
-    if (payload.papel !== 'admin') {
+    if (!['admin', 'professor'].includes(payload.papel)) {
       return res.status(403).json({ erro: 'Sem permissão.' });
     }
     req.utilizador = payload;
