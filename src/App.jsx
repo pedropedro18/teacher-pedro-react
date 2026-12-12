@@ -3,6 +3,7 @@ import './App.css';
 import Landing from './Landing';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Materiais from './Materiais';
+import MateriaisAdmin from './MateriaisAdmin';
 import Header from './header';
 import Contacto from './pages/Contacto';
 import Chat from './Chat';
@@ -24,6 +25,7 @@ import AICenter from './AICenter.jsx';
 import Desempenho from './pages/Desempenho';
 import TeacherAssistant from './TeacherAssistant';
 import Biblioteca from './Biblioteca.jsx';
+import WhatsAppButton from './components/WhatsAppButton.jsx';
 
 function App() {
   return (
@@ -60,6 +62,15 @@ function App() {
         />
 
         <Route
+          path="/materiais-admin"
+          element={
+            <RotaProtegida papeis={['professor', 'admin']}>
+              <MateriaisAdmin />
+            </RotaProtegida>
+          }
+        />
+
+        <Route
           path="/teacher-assistant"
           element={
             <RotaProtegida papeis={['professor', 'admin']}>
@@ -80,6 +91,7 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Chat />
+      <WhatsAppButton />
       <Analytics />
     </>
   );
