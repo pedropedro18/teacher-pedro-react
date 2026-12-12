@@ -46,7 +46,6 @@ export async function login(req, res) {
       return res.json({ token, papel: conta.papel });
     }
 
-
     // 2) Alunos guardados na base de dados
     const { rows } = await pool.query(
       `SELECT id, nome, email, nivel_cefr, password_hash
@@ -87,16 +86,17 @@ function lerToken(req) {
   }
 }
 
-// Protege as rotas de admin
+// Protege as rotas de admin/professor (CORRIGIDO: payload -> decoded)
 export function verificarToken(req, res, next) {
   const decoded = lerToken(req);
   if (!decoded) return res.status(401).json({ error: 'Token inválido ou em falta' });
-  if (!['admin', 'professor'].includes(payload.papel)) {
+  if (!['admin', 'professor'].includes(decoded.papel)) {
     return res.status(403).json({ error: 'Sem permissão' });
   }
   req.user = decoded;
   next();
 }
+
 // Só admin
 export function verificarAdmin(req, res, next) {
   const d = lerToken(req);
@@ -106,6 +106,7 @@ export function verificarAdmin(req, res, next) {
   req.user = d;
   next();
 }
+
 // Protege as rotas de professor (aceita professor E admin)
 export function verificarProfessor(req, res, next) {
   const d = lerToken(req);
