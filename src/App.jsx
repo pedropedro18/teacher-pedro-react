@@ -23,6 +23,7 @@ import { Analytics } from "@vercel/analytics/react";
 import AICenter from './AICenter.jsx';
 import Desempenho from './pages/Desempenho';
 import TeacherAssistant from './TeacherAssistant';
+import Biblioteca from './Biblioteca.jsx';
 
 function App() {
   return (
@@ -47,6 +48,7 @@ function App() {
         <Route path="/exercicios-temas" element={<Navigate to="/temas" replace />} />
         <Route path="/ai-center" element={<RotaProtegida><AICenter /></RotaProtegida>} />
         <Route path="/desempenho" element={<Desempenho />} />
+        <Route path="/biblioteca" element={<Biblioteca />} />
 
         <Route
           path="/professor/*"

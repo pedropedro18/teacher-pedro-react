@@ -10,6 +10,7 @@ import aulasConcluidasRouter from './backend/aulasConcluidas.js'
 import inscricoesRouter from './backend/inscricoes.js';
 import aiRoute from "./backend/ai-route.js";
 import teacherAssistant from './backend/teacherAssistant.js';
+import bibliotecaRouter from './backend/biblioteca.js';
 
 
 // ---------- Autenticação ----------
@@ -115,6 +116,9 @@ app.get('/api/resultados-testes', verificarProfessor, async (req, res) => {
     res.status(500).json({ erro: 'Falha ao carregar resultados' });
   }
 });
+
+// ---- Biblioteca digital (lista aberta; upload e apagar só professor/admin) ----
+app.use('/api/biblioteca', bibliotecaRouter(pool, { verificarProfessor }));
 
 // ---- Admin (só admin): gestão de professores ----
 app.use('/api/professores', verificarAdmin, professoresRouter);
