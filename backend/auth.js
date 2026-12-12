@@ -5,8 +5,6 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import rateLimit from 'express-rate-limit';
 import pool from './db.js'; // ajusta: o teu Pool do "pg" (Neon)
-const d = lerToken(req);
-console.log('token lido:', d, 'header:', req.headers.authorization);
 const SECRET = process.env.JWT_SECRET;
 if (!SECRET || SECRET.length < 32) {
   throw new Error('JWT_SECRET em falta ou com menos de 32 caracteres');
