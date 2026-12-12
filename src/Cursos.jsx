@@ -1,16 +1,37 @@
+import { Link, useSearchParams } from "react-router-dom";
 import useScrollAnimation from "./pages/hooks/useScrollAnimation";
 
 const NIVEIS = [
-  { id: 'a1', label: 'A1', nome: 'Iniciante', duracao: '8 semanas', preco: '15.000' },
-  { id: 'a2', label: 'A2', nome: 'Elementar', duracao: '8 semanas', preco: '15.000' },
-  { id: 'b1', label: 'B1', nome: 'Intermédio', duracao: '10 semanas', preco: '18.000', destaque: true },
-  { id: 'b2', label: 'B2', nome: 'Intermédio Alto', duracao: '10 semanas', preco: '18.000' },
-  { id: 'c1', label: 'C1', nome: 'Avançado', duracao: '12 semanas', preco: '22.000' },
-  { id: 'c2', label: 'C2', nome: 'Proficiente', duracao: '12 semanas', preco: '22.000' },
+  {
+    id: 'a1', label: 'A1', nome: 'Iniciante', duracao: '8 semanas', preco: '15.000',
+    objetivo: 'Apresentar-te, cumprimentar e usar frases básicas do dia a dia.',
+  },
+  {
+    id: 'a2', label: 'A2', nome: 'Elementar', duracao: '8 semanas', preco: '15.000',
+    objetivo: 'Falar de rotina, compras e passado simples.',
+  },
+  {
+    id: 'b1', label: 'B1', nome: 'Intermédio', duracao: '10 semanas', preco: '18.000',
+    objetivo: 'Conversar sobre temas conhecidos e contar experiências.',
+  },
+  {
+    id: 'b2', label: 'B2', nome: 'Intermédio Alto', duracao: '10 semanas', preco: '18.000', destaque: true,
+    objetivo: 'Dar opiniões, debater e compreender textos mais complexos.',
+  },
+  {
+    id: 'c1', label: 'C1', nome: 'Avançado', duracao: '12 semanas', preco: '22.000',
+    objetivo: 'Expressar-te com fluência em contextos profissionais.',
+  },
+  {
+    id: 'c2', label: 'C2', nome: 'Proficiente', duracao: '12 semanas', preco: '22.000',
+    objetivo: 'Dominar o inglês com precisão e naturalidade.',
+  },
 ];
 
 export default function Cursos() {
   const [ref, isVisible] = useScrollAnimation();
+  const [params] = useSearchParams();
+  const vistaPrecos = params.get("vista") === "precos";
 
   return (
     <section
@@ -18,10 +39,13 @@ export default function Cursos() {
       id="cursos"
       className={`courses ${isVisible ? 'fade-in-visible' : 'fade-in-hidden'}`}
     >
-      <h2>Cursos disponíveis</h2>
+      <h2>{vistaPrecos ? "Cursos e preços" : "Cursos disponíveis"}</h2>
       <p className="courses-subtitle">
-        Escolhe o teu nível segundo o CEFR e começa a aprender inglês de forma prática.
+        {vistaPrecos
+          ? "Vê quanto custa cada nível e inscreve-te."
+          : "Escolhe o teu nível segundo o CEFR e vê o que vais aprender."}
       </p>
+
       <div className="course-grid">
         {NIVEIS.map((nivel) => (
           <div
@@ -32,10 +56,20 @@ export default function Cursos() {
             <span className="course-nivel">{nivel.label}</span>
             <h3>{nivel.nome}</h3>
             <span className="course-duracao">{nivel.duracao}</span>
-            <span className="course-preco">
-              A partir de <strong>Kz {nivel.preco}</strong>/mês
-            </span>
-            <a href="#inscricao" className="btn-primary">Inscrever</a>
+
+            {vistaPrecos ? (
+              <>
+                <span className="course-preco">
+                  A partir de <strong>Kz {nivel.preco}</strong>/mês
+                </span>
+                <Link to="/#inscricao" className="btn-primary">Inscrever</Link>
+              </>
+            ) : (
+              <>
+                <p className="course-objetivo">{nivel.objetivo}</p>
+                <Link to="/cursos?vista=precos" className="btn-primary">Ver preço</Link>
+              </>
+            )}
           </div>
         ))}
       </div>

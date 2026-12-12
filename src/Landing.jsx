@@ -126,7 +126,7 @@ export default function Landing() {
             </p>
             <div className="lp-acoes">
               <a className="lp-btn lp-btn-amarelo" href="#inscricao">Inscrever-me</a>
-              <Link className="lp-btn lp-btn-contorno" to="/cursos">Ver cursos</Link>
+              <Link className="lp-btn lp-btn-contorno" to="/cursos?vista=programa">Ver cursos</Link>
             </div>
           </div>
           <div className="lp-resumo" aria-label="Resumo do curso">
@@ -166,7 +166,7 @@ export default function Landing() {
           <p className="lp-intro">
             Seis níveis, com durações de 8 a 10 semanas. Vê os detalhes e os preços de cada um.
           </p>
-          <Link className="lp-btn lp-btn-azul" to="/cursos">Ver cursos e preços</Link>
+          <Link className="lp-btn lp-btn-azul" to="/cursos?vista=precos">Ver cursos e preços</Link>
         </div>
       </section>
 
