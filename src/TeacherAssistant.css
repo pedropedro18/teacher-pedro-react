@@ -21,3 +21,11 @@
   border: none;
   cursor: pointer;
 }
+.teacher-assistant .resultado {
+  background: rgba(255, 255, 255, 0.95);
+  color: #111;
+  padding: 24px;
+  border-radius: 12px;
+  margin-top: 20px;
+  line-height: 1.6;
+}
