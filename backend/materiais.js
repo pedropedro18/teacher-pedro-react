@@ -49,8 +49,8 @@ router.post('/', verificarToken, async (req, res) => {
 
   try {
     const { rows } = await db.query(
-      'INSERT INTO materiais (titulo, descricao, ficheiro, nivel) VALUES ($1, $2, $3, $4) RETURNING id',
-       [titulo, descricao || null, ficheiro || null, nivel || null]
+      'INSERT INTO materiais (titulo, descricao, link_pdf, link_video, nivel) VALUES ($1, $2, $3, $4, $5) RETURNING id',
+      [titulo, descricao || null, link_pdf || null, link_video || null, nivel || null]
     );
     res.status(201).json({ id: rows[0].id, titulo, descricao, link_pdf, link_video, nivel });
   } catch (err) {
