@@ -1,34 +1,48 @@
 import express from 'express';
-import pool from './db.js';
-import { verificarToken } from './auth.js';
+import { verificarProfessor } from './auth.js';
 
-const router = express.Router();    // o mesmo do Admin
+const router = express.Router();
 
-router.get('/desempenho', verificarToken, async (req, res) => {
+router.post('/', verificarProfessor, async (req, res) => {
+  const { task, level, topic } = req.body || {};
+
+  if (!task || !level || !topic) {
+    return res.status(400).json({ error: 'Tarefa, nível e tema são obrigatórios' });
+  }
+
+  const prompt = `És assistente de um professor de inglês.
+Tarefa: ${task}
+Nível CEFR: ${level}
+Tema: ${topic}
+Responde em português de Portugal, com instruções claras, e em inglês nos exemplos e exercícios. Inclui as soluções no fim.`;
+
   try {
-    const alunos = await pool.query(`
-      SELECT a.id, a.nome,
-             COUNT(r.id) AS tentativas,
-             ROUND(100.0 * SUM(r.acertos) / NULLIF(SUM(r.total), 0)) AS media,
-             MAX(r.data_criacao) AS ultimo
-      FROM alunos a
-      LEFT JOIN resultados r ON r.aluno_id = a.id
-      GROUP BY a.id, a.nome
-      ORDER BY media ASC NULLS FIRST
-    `);
-    const topicos = await pool.query(`
-      SELECT topico,
-             ROUND(100.0 * SUM(acertos) / NULLIF(SUM(total), 0)) AS media,
-             COUNT(*) AS tentativas
-      FROM resultados
-      GROUP BY topico
-      ORDER BY media ASC
-      LIMIT 5
-    `);
-    res.json({ alunos: alunos.rows, topicosFracos: topicos.rows });
+    const r = await fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': process.env.GEMINI_API_KEY,
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+        }),
+      }
+    );
+
+    const data = await r.json();
+    if (!r.ok) {
+      console.error('Erro do Gemini:', data);
+      return res.status(502).json({ error: 'Falha ao gerar conteúdo' });
+    }
+
+    const result =
+      data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+    res.json({ result });
   } catch (e) {
-    console.error(e);
-    res.status(500).json({ erro: 'Erro ao obter desempenho' });
+    console.error('Erro em /api/teacher-assistant:', e);
+    res.status(500).json({ error: 'Erro ao gerar conteúdo' });
   }
 });
 

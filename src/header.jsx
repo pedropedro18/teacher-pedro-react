@@ -10,8 +10,6 @@ const SECTIONS = [
 const RESOURCES = [
   { to: '/exercicios-ingles', label: 'Exercícios' },
   { to: '/exercicios-temas', label: 'Temas' },
-  { to: '/fichas', label: 'Fichas' },
-  { to: '/aulas', label: 'Aulas' },
 ];
 
 const ROLE_LABELS = {
