@@ -93,3 +93,17 @@
   line-height: 1.5;
   color: #555;
 }
+.course-objetivo {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #555;
+}
+
+.course-conteudos {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #555;
+}

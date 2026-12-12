@@ -158,17 +158,23 @@ export default function Landing() {
           </ul>
         </div>
       </section>
-
       {/* Cursos */}
-      <section className="lp-secao lp-cursos" id="cursos">
-        <div className="lp-wrap">
-          <h2>Cursos do A1 ao C2</h2>
-          <p className="lp-intro">
-            Seis níveis, com durações de 8 a 10 semanas. Vê os detalhes e os preços de cada um.
-          </p>
-          <Link className="lp-btn lp-btn-azul" to="/cursos?vista=precos">Ver cursos e preços</Link>
-        </div>
-      </section>
+<section className="lp-secao lp-cursos" id="cursos">
+  <div className="lp-wrap">
+    <h2>Cursos do A1 ao C2</h2>
+    <p className="lp-intro">
+      Seis níveis, com durações de 8 a 10 semanas. Vê os detalhes e os preços de cada um.
+    </p>
+    <div className="lp-niveis">
+  {NIVEIS.map((n) => (
+    <Link key={n.cod} to="/cursos?vista=programa" className="lp-nivel-chip">
+      {n.cod} · {n.nome}
+    </Link>
+  ))}
+    </div>
+    <Link className="lp-btn lp-btn-azul" to="/cursos?vista=precos">Ver cursos e preços</Link>
+  </div>
+</section>
 
       {/* Como funciona */}
       <section className="lp-secao" id="como-funciona">

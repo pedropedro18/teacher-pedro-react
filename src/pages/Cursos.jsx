@@ -1,161 +1,89 @@
-import React from "react";
-import "./Cursos.css";
-import useScrollAnimation from "./hooks/useScrollAnimation";
+import { Link, useSearchParams } from "react-router-dom";
+import useScrollAnimation from "./pages/hooks/useScrollAnimation";
 
-const modalidades = [
+const NIVEIS = [
   {
-    nivel: "A1",
-    titulo: "Iniciação",
-    texto:
-      "Vocabulário básico e primeiras estruturas gramaticais para comunicar o básico.",
+    id: 'a1', label: 'A1', nome: 'Iniciante', duracao: '8 semanas', preco: '15.000',
+    objetivo: 'Apresentar-te, cumprimentar e usar frases básicas do dia a dia.',
+    conteudos: ['Alfabeto e pronúncia', 'Verbo to be', 'Números, cores e família', 'Rotina diária'],
   },
   {
-    nivel: "A2",
-    titulo: "Elementar",
-    texto:
-      "Conversas simples sobre rotina, família e trabalho, com consolidação da gramática básica e vocabulário mais amplo.",
+    id: 'a2', label: 'A2', nome: 'Elementar', duracao: '8 semanas', preco: '15.000',
+    objetivo: 'Falar de rotina, compras e passado simples.',
+    conteudos: ['Present simple e continuous', 'Past simple', 'Compras e restaurantes', 'Direções e transportes'],
   },
   {
-    nivel: "B1",
-    titulo: "Intermédio",
-    texto:
-      "Autonomia para lidar com a maioria das situações em viagem, expressar opiniões e descrever experiências e planos.",
+    id: 'b1', label: 'B1', nome: 'Intermédio', duracao: '10 semanas', preco: '18.000',
+    objetivo: 'Conversar sobre temas conhecidos e contar experiências.',
+    conteudos: ['Present perfect', 'Futuro (will e going to)', 'Condicionais 0 e 1', 'Conversação sobre viagens e trabalho'],
   },
   {
-    nivel: "B2",
-    titulo: "Intermédio alto",
-    texto:
-      "Interação fluente e espontânea com falantes nativos, incluindo temas técnicos e discursos mais complexos.",
+    id: 'b2', label: 'B2', nome: 'Intermédio Alto', duracao: '10 semanas', preco: '18.000', destaque: true,
+    objetivo: 'Dar opiniões, debater e compreender textos mais complexos.',
+    conteudos: ['Condicionais 2 e 3', 'Voz passiva', 'Discurso indireto', 'Debates e escrita de emails formais'],
   },
   {
-    nivel: "C1",
-    titulo: "Avançado",
-    texto:
-      "Domínio da língua em contextos académicos e profissionais, com precisão e naturalidade.",
+    id: 'c1', label: 'C1', nome: 'Avançado', duracao: '12 semanas', preco: '22.000',
+    objetivo: 'Expressar-te com fluência em contextos profissionais.',
+    conteudos: ['Estruturas avançadas', 'Phrasal verbs e idioms', 'Apresentações e reuniões', 'Escrita académica e profissional'],
   },
   {
-    nivel: "C2",
-    titulo: "Proficiência",
-    texto: "Nível quase nativo, com fluência total em qualquer contexto.",
+    id: 'c2', label: 'C2', nome: 'Proficiente', duracao: '12 semanas', preco: '22.000',
+    objetivo: 'Dominar o inglês com precisão e naturalidade.',
+    conteudos: ['Nuances e registo de linguagem', 'Compreensão de textos literários', 'Argumentação avançada', 'Preparação para exames (IELTS, Cambridge)'],
   },
 ];
-
-const aulas = [
-  {
-    titulo: "Avaliação inicial",
-    texto:
-      "Diagnóstico do nível actual e definição de objectivos claros e mensuráveis.",
-  },
-  {
-    titulo: "Plano de estudos personalizado",
-    texto: "Percurso estruturado por nível CEFR, ajustado ao ritmo de cada aluno.",
-  },
-  {
-    titulo: "Aulas regulares",
-    texto:
-      "Sessões práticas com foco em compreensão, expressão oral e escrita.",
-  },
-  {
-    titulo: "Acompanhamento contínuo",
-    texto:
-      "Revisão periódica do progresso e ajuste do plano conforme a evolução.",
-  },
-  {
-    titulo: "Aulas por níveis CEFR",
-    texto: "Ensino personalizado do A1 ao C2, adaptado ao teu ritmo e objectivos.",
-  },
-];
-
-const competencias = [
-  {
-    titulo: "Ensino canadiano",
-    texto:
-      "Metodologia da escola internacional Cepi Maplebear, com foco em inquiry-based learning.",
-  },
-  {
-    titulo: "Tradução de documentos",
-    texto:
-      "Tradução de todo tipo de documentos entre português e inglês, desde documentos escolares até de carácter profissional.",
-  },
-  {
-    titulo: "Formação de professores",
-    texto:
-      "Formador de inglês para outros educadores, com foco em prática pedagógica.",
-  },
-  {
-    titulo: "Informática e programação",
-    texto:
-      "Apoio em conteúdo técnico de base de dados e programação para o ensino secundário.",
-  },
-  {
-    titulo: "Materiais didáticos digitais",
-    texto: "Criação de ebooks e recursos de estudo personalizados para cada aluno.",
-  },
-  {
-    titulo: "Aulas de Excel",
-    texto:
-      "Aulas do básico ao avançado. Desde a interface até a criação de gráficos dinâmicos e dashboards.",
-  },
-];
-
-function CardGrid({ items, keyPrefix }) {
-  return (
-    <div className="cursos-grid">
-      {items.map((item, i) => (
-        <div className="cursos-card" key={`${keyPrefix}-${i}`}>
-          {item.nivel && <span className="cursos-card-tag">{item.nivel}</span>}
-          <h3>{item.titulo}</h3>
-          <p>{item.texto}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export default function Cursos() {
-  const [refModalidades, visibleModalidades] = useScrollAnimation();
-  const [refAulas, visibleAulas] = useScrollAnimation();
-  const [refCompetencias, visibleCompetencias] = useScrollAnimation();
+  const [ref, isVisible] = useScrollAnimation();
+  const [params] = useSearchParams();
+  const vistaPrecos = params.get("vista") === "precos";
 
   return (
-    <main className="cursos-page">
-      <section
-        ref={refModalidades}
-        id="modalidades"
-        className={`cursos-section ${visibleModalidades ? "fade-in-visible" : "fade-in-hidden"}`}
-      >
-        <h2>Modalidades</h2>
-        <p className="cursos-intro">
-          Aulas adaptadas ao teu nível e aos teus objectivos, com percursos
-          próprios para cada etapa.
-        </p>
-        <CardGrid items={modalidades} keyPrefix="modalidade" />
-      </section>
+    <section
+      ref={ref}
+      id="cursos"
+      className={`courses ${isVisible ? 'fade-in-visible' : 'fade-in-hidden'}`}
+    >
+      <h2>{vistaPrecos ? "Cursos e preços" : "Cursos disponíveis"}</h2>
+      <p className="courses-subtitle">
+        {vistaPrecos
+          ? "Vê quanto custa cada nível e inscreve-te."
+          : "Escolhe o teu nível segundo o CEFR e vê o que vais aprender."}
+      </p>
 
-      <section
-        ref={refAulas}
-        id="aulas"
-        className={`cursos-section ${visibleAulas ? "fade-in-visible" : "fade-in-hidden"}`}
-      >
-        <h2>Aulas</h2>
-        <p className="cursos-intro">
-          Como funciona o percurso, do primeiro contacto à consolidação do
-          nível:
-        </p>
-        <CardGrid items={aulas} keyPrefix="aula" />
-      </section>
+      <div className="course-grid">
+        {NIVEIS.map((nivel) => (
+          <div
+            key={nivel.id}
+            className={`course-card ${nivel.destaque ? 'course-card--destaque' : ''}`}
+          >
+            {nivel.destaque && <span className="course-badge">Mais procurado</span>}
+            <span className="course-nivel">{nivel.label}</span>
+            <h3>{nivel.nome}</h3>
+            <span className="course-duracao">{nivel.duracao}</span>
 
-      <section
-        ref={refCompetencias}
-        id="competencias"
-        className={`cursos-section ${visibleCompetencias ? "fade-in-visible" : "fade-in-hidden"}`}
-      >
-        <h2>Competências</h2>
-        <p className="cursos-intro">
-          Áreas de especialização além do ensino em sala de aula.
-        </p>
-        <CardGrid items={competencias} keyPrefix="competencia" />
-      </section>
-    </main>
+            {vistaPrecos ? (
+              <>
+                <span className="course-preco">
+                  A partir de <strong>Kz {nivel.preco}</strong>/mês
+                </span>
+                <Link to="/#inscricao" className="btn-primary">Inscrever</Link>
+              </>
+            ) : (
+              <>
+                <p className="course-objetivo">{nivel.objetivo}</p>
+                <ul className="course-conteudos">
+                  {nivel.conteudos.map((c) => (
+                    <li key={c}>{c}</li>
+                  ))}
+                </ul>
+                <Link to="/cursos?vista=precos" className="btn-primary">Ver preço</Link>
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
