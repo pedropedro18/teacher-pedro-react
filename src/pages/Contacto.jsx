@@ -14,12 +14,12 @@ export default function Contacto() {
       `Nome: ${form.nome}\nEmail: ${form.email}\n\nMensagem:\n${form.mensagem}`
     );
     window.location.href = `mailto:pedro.tomas@maplebear.edu.ao?subject=${assunto}&body=${corpo}`;
-    setForm({ nome: '', email: '', mensagem: ''})
+    setForm({ nome: '', email: '', mensagem: '' });
   }
 
   return (
     <section id="contacto" className="contact">
-      <span className='contact-kicker'>Fala comigo</span>
+      <span className="contact-kicker">Fala comigo</span>
       <h2>Contacto</h2>
 
       <form className="contact-form" onSubmit={handleSubmit}>
@@ -60,9 +60,6 @@ export default function Contacto() {
         </label>
 
         <button type="submit" className="btn-enviar">Enviar Mensagem</button>
-
-        <p className="contact-nota">
-        </p>
       </form>
 
       <a

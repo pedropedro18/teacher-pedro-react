@@ -7,7 +7,7 @@ import Contacto from "./pages/Contacto";
 const WHATSAPP = "244923030010";
 const API = import.meta.env.VITE_API_URL ?? "";
 
-// Usado só no formulário de inscrição (a lista completa com preços está em /cursos)
+// Usado no formulário de inscrição e nos botões da secção de cursos
 const NIVEIS = [
   { cod: "A1", nome: "Iniciante" },
   { cod: "A2", nome: "Elementar" },
@@ -131,7 +131,7 @@ export default function Landing() {
           </div>
           <div className="lp-resumo" aria-label="Resumo do curso">
             <div><strong>A1 a C2</strong><span>Percurso completo</span></div>
-            <div><strong>8 a 10 semanas</strong><span>Por nível</span></div>
+            <div><strong>8 a 12 semanas</strong><span>Por nível</span></div>
             <div><strong>100%</strong><span>Aulas personalizadas</span></div>
           </div>
         </div>
@@ -158,23 +158,24 @@ export default function Landing() {
           </ul>
         </div>
       </section>
+
       {/* Cursos */}
-<section className="lp-secao lp-cursos" id="cursos">
-  <div className="lp-wrap">
-    <h2>Cursos do A1 ao C2</h2>
-    <p className="lp-intro">
-      Seis níveis, com durações de 8 a 10 semanas. Vê os detalhes e os preços de cada um.
-    </p>
-    <div className="lp-niveis">
-  {NIVEIS.map((n) => (
-    <Link key={n.cod} to="/cursos?vista=programa" className="lp-nivel-chip">
-      {n.cod} · {n.nome}
-    </Link>
-  ))}
-    </div>
-    <Link className="lp-btn lp-btn-azul" to="/cursos?vista=precos">Ver cursos e preços</Link>
-  </div>
-</section>
+      <section className="lp-secao lp-cursos" id="cursos">
+        <div className="lp-wrap">
+          <h2>Cursos do A1 ao C2</h2>
+          <p className="lp-intro">
+            Seis níveis, com durações de 8 a 12 semanas. Vê os detalhes e os preços de cada um.
+          </p>
+          <div className="lp-niveis">
+            {NIVEIS.map((n) => (
+              <Link key={n.cod} to="/cursos?vista=programa" className="lp-nivel-chip">
+                {n.cod} · {n.nome}
+              </Link>
+            ))}
+          </div>
+          <Link className="lp-btn lp-btn-azul" to="/cursos?vista=precos">Ver cursos e preços</Link>
+        </div>
+      </section>
 
       {/* Como funciona */}
       <section className="lp-secao" id="como-funciona">
@@ -283,7 +284,12 @@ export default function Landing() {
           )}
         </div>
       </section>
-      <Contacto />
+
+      {/* Contacto */}
+      <div className="lp-contacto">
+        <Contacto />
+      </div>
+
       <footer className="lp-rodape">
         <div className="lp-wrap">Teacher Pedro – Aulas de Inglês</div>
       </footer>
