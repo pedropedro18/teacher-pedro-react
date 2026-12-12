@@ -8,9 +8,12 @@ const SITE_URL = 'https://teacher-pedro-react.vercel.app';
 const postsDir = path.join(__dirname, '../src/posts');
 const outputPath = path.join(__dirname, '../public/sitemap.xml');
 
-const staticPages = ['/', '/blog', '/cursos'];
+// Confirme que estes caminhos existem nas rotas do App.jsx
+const staticPages = ['/', '/blog', '/cursos', '/contacto', '/biblioteca'];
 
-const postFiles = fs.readdirSync(postsDir).filter(f => f.endsWith('.md'));
+const postFiles = fs.existsSync(postsDir)
+  ? fs.readdirSync(postsDir).filter(f => f.endsWith('.md'))
+  : [];
 const postUrls = postFiles.map(f => `/blog/${f.replace('.md', '')}`);
 
 const allUrls = [...staticPages, ...postUrls];

@@ -1,4 +1,11 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /professor
+Disallow: /materiais-admin
+Disallow: /teacher-assistant
+Disallow: /ai-center
+Disallow: /aluno
+Disallow: /login
 
 Sitemap: https://teacher-pedro-react.vercel.app/sitemap.xml
