@@ -4,7 +4,7 @@ import GestaoProfessores from '../GestaoProfessores';
 import ResultadosTestesAdmin from './ResultadosTestesAdmin';
 import AtividadePorAluno from './AtividadePorAluno';
 import AtribuirTeste from './AtribuirTeste';
-import MateriaisAdmin from '../MateriaiasAdmin';
+import MateriaisAdmin from '../MateriaisAdmin';
 import InscricoesAdmin from './InscricoesAdmin';
 import AulasAdmin from '../AulasAdmin';
 

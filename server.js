@@ -11,7 +11,7 @@ import inscricoesRouter from './backend/inscricoes.js';
 import aiRoute from "./backend/ai-route.js";
 import teacherAssistant from './backend/teacherAssistant.js';
 import bibliotecaRouter from './backend/biblioteca.js';
-
+console.log("DB host:", new URL(process.env.DATABASE_URL).host);
 
 // ---------- Autenticação ----------
 import {
