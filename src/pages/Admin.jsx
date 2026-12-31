@@ -9,7 +9,6 @@ import MateriaisAdmin from '../MateriaisAdmin';
 import InscricoesAdmin from './InscricoesAdmin';
 import AulasAdmin from '../AulasAdmin';
 import GestaoAdmins from '../GestaoAdmins';
-import Admins from './Admins.jsx';
 
 const API_URL = '/api/alunos';
 const LOGIN_PATH = '/login';
@@ -266,7 +265,6 @@ export default function Admin() {
     ['aulas', 'Aulas e materiais'],
     ['testes', 'Testes'],
     ['submissoes', `Submissões (${porCorrigir})`],
-     ['admin' && isGestor && <GestaoAdmins />],
     ...(isAdmin ? [['professores', 'Professores']] : []),
     ...(isGestor ? [['admins', 'Admins']] : []),
   ];
@@ -433,8 +431,7 @@ export default function Admin() {
         </div>
       )}
 
-      {aba === 'professores' && isAdmin && <GestaoProfessores />}
-      {aba === 'admins' && isAdmin && <Admins />}
+      {aba === 'admin' && isGestor && <GestaoAdmins />}
     </div>
   );
 }
