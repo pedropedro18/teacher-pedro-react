@@ -19,7 +19,7 @@ export default function LoginAdmin({ onEntrar }) {
       const dados = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        setErro(dados.error || `Erro ${res.status} ao entrar`);
+        setErro(dados.erro || `Erro ${res.status} ao entrar`);
       } else if (dados.utilizador?.papel !== "admin") {
         setErro("Esta conta não é de administrador");
       } else {
