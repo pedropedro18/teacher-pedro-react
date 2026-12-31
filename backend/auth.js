@@ -1,14 +1,5 @@
 // backend/auth.js — substitui o ficheiro atual (mantém os nomes exportados).
 // Instalar: npm i express-rate-limit jsonwebtoken bcryptjs
-const u = (await pool.query(
-      `SELECT id, nome, password_hash, papel FROM utilizadores
-        WHERE LOWER(email) = $1 AND papel IN ('admin', 'professor')`,
-      [email]
-    )).rows[0];
-    if (u?.password_hash && (await bcrypt.compare(password, u.password_hash))) {
-      const token = jwt.sign({ id: u.id, email, papel: u.papel }, SECRET, { expiresIn: '12h' });
-      return res.json({ token, papel: u.papel, nome: u.nome });
-    }
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
