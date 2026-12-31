@@ -9,6 +9,7 @@ import MateriaisAdmin from '../MateriaisAdmin';
 import InscricoesAdmin from './InscricoesAdmin';
 import AulasAdmin from '../AulasAdmin';
 import GestaoAdmins from '../GestaoAdmins';
+import Admins from './Admins.jsx';
 
 const API_URL = '/api/alunos';
 const LOGIN_PATH = '/login';
