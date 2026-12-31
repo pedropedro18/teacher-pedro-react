@@ -433,6 +433,7 @@ export default function Admin() {
       )}
 
       {aba === 'professores' && isAdmin && <GestaoProfessores />}
+      {aba === 'admins' && isAdmin && <Admins />}
     </div>
   );
 }
