@@ -20,7 +20,7 @@ export default function LoginAdmin({ onEntrar }) {
 
       if (!res.ok) {
         setErro(dados.error || `Erro ${res.status} ao entrar`);
-      } else if (dados.papel !== "admin") {
+      } else if (dados.utilizador?.papel !== "admin") {
         setErro("Esta conta não é de administrador");
       } else {
         localStorage.setItem("tokenAdmin", dados.token);
