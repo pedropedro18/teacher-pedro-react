@@ -1,0 +1,8 @@
+.admin-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.admin-abas { display: flex; gap: 4px; overflow-x: auto; border-bottom: 2px solid #d5dcf0; margin: 16px 0 24px; }
+.admin-page .admin-abas button { flex: none; background: transparent; color: inherit; border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 10px 14px; cursor: pointer; }
+.admin-page .admin-abas button.ativa { border-bottom-color: #0a1fb5; color: #0a1fb5; font-weight: 700; }
+.admin-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.admin-page .admin-resumo button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 20px; background: #0a1fb5; color: #fff; border: 0; border-radius: 12px; cursor: pointer; }
+.admin-resumo strong { font-size: 2rem; }
+.admin-tabela-scroll { overflow-x: auto; }

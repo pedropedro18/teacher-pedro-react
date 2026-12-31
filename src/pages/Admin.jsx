@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './Admin.css';
+import './AdminTabs.css';
 import GestaoProfessores from '../GestaoProfessores';
 import ResultadosTestesAdmin from './ResultadosTestesAdmin';
 import AtividadePorAluno from './AtividadePorAluno';
@@ -10,9 +11,7 @@ import AulasAdmin from '../AulasAdmin';
 
 const API_URL = '/api/alunos';
 const LOGIN_PATH = '/login';
-
 const NIVEIS_CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-
 const CAMPOS_VAZIOS = { nome: '', email: '', nivel_cefr: '', telefone: '' };
 
 // Lê o payload do JWT (com padding base64 e suporte a UTF-8)
@@ -38,8 +37,7 @@ function lerPayloadToken() {
 function getPapel() {
   const p = lerPayloadToken();
   if (!p) return null;
-  const valor = p.papel || p.role || p.perfil || p.tipo || '';
-  return String(valor).trim().toLowerCase();
+  return String(p.papel || p.role || p.perfil || p.tipo || '').trim().toLowerCase();
 }
 
 function isAdminPapel(papel) {
@@ -63,9 +61,9 @@ async function apiFetch(url, options = {}) {
 }
 
 export default function Admin() {
-  const papel = getPapel();
-  const isAdmin = isAdminPapel(papel);
+  const isAdmin = isAdminPapel(getPapel());
 
+  const [aba, setAba] = useState('resumo');
   const [alunos, setAlunos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
@@ -79,8 +77,7 @@ export default function Admin() {
   const [feedbackTemp, setFeedbackTemp] = useState({});
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token) {
+    if (!localStorage.getItem('token')) {
       setSemToken(true);
       setErro('SEM TOKEN: o login não guardou "token" no localStorage.');
       setCarregando(false);
@@ -122,13 +119,11 @@ export default function Admin() {
   }
 
   async function handleCorrigir(id) {
-    const nota = notaTemp[id];
-    const feedback = feedbackTemp[id];
     try {
       const res = await apiFetch(`/api/submissoes/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nota, feedback }),
+        body: JSON.stringify({ nota: notaTemp[id], feedback: feedbackTemp[id] }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -203,9 +198,8 @@ export default function Admin() {
     setErro('');
     try {
       const url = editandoId ? `${API_URL}/${editandoId}` : API_URL;
-      const method = editandoId ? 'PUT' : 'POST';
       const res = await apiFetch(url, {
-        method,
+        method: editandoId ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
@@ -257,157 +251,185 @@ export default function Admin() {
     window.location.href = LOGIN_PATH;
   }
 
-  const listaAlunos = Array.isArray(alunos) ? alunos : [];
-  const listaSubmissoes = Array.isArray(submissoes) ? submissoes : [];
+  const termo = busca.toLowerCase();
+  const alunosFiltrados = alunos.filter((a) =>
+    [a.nome, a.email, a.nivel_cefr].some((v) => (v || '').toLowerCase().includes(termo))
+  );
+  const porCorrigir = submissoes.filter((s) => !s.corrigido).length;
 
-  const alunosFiltrados = listaAlunos.filter((a) => {
-    const termo = busca.toLowerCase();
-    return (
-      a.nome?.toLowerCase().includes(termo) ||
-      a.email?.toLowerCase().includes(termo) ||
-      a.nivel_cefr?.toLowerCase().includes(termo)
-    );
-  });
+  const abas = [
+    ['resumo', 'Resumo'],
+    ['alunos', 'Alunos'],
+    ['inscricoes', 'Inscrições'],
+    ['aulas', 'Aulas e materiais'],
+    ['testes', 'Testes'],
+    ['submissoes', `Submissões (${porCorrigir})`],
+    ...(isAdmin ? [['professores', 'Professores']] : []),
+  ];
 
   return (
     <div className="admin-page">
-      <h1>
-        {isAdmin ? 'Painel de Administração' : 'Painel do Professor'} — Alunos
-      </h1>
-      <button type="button" onClick={sair} className="btn-cancelar">
-        Sair
-      </button>
+      <div className="admin-topo">
+        <h1>{isAdmin ? 'Painel de Administração' : 'Painel do Professor'}</h1>
+        <button type="button" onClick={sair} className="btn-cancelar">Sair</button>
+      </div>
+
+      <nav className="admin-abas">
+        {abas.map(([id, nome]) => (
+          <button
+            key={id}
+            type="button"
+            className={aba === id ? 'ativa' : ''}
+            onClick={() => setAba(id)}
+          >
+            {nome}
+          </button>
+        ))}
+      </nav>
 
       {erro && (
         <div className="admin-erro">
           {erro}
-          {semToken && (
-            <p>
-              <a href={LOGIN_PATH}>Ir para o login</a>
-            </p>
-          )}
+          {semToken && <p><a href={LOGIN_PATH}>Ir para o login</a></p>}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="admin-form">
-        <h2>{editandoId ? 'Editar aluno' : 'Adicionar novo aluno'}</h2>
-
-        <div className="admin-form-grid">
-          <input type="text" name="nome" placeholder="Nome" value={form.nome} onChange={handleChange} required />
-          <input type="email" name="email" placeholder="Email" value={form.email} onChange={handleChange} required />
-          <select name="nivel_cefr" value={form.nivel_cefr} onChange={handleChange}>
-            <option value="">Nível CEFR</option>
-            {NIVEIS_CEFR.map((nivel) => (
-              <option key={nivel} value={nivel}>{nivel}</option>
-            ))}
-          </select>
-          <input type="tel" name="telefone" placeholder="Telefone" value={form.telefone} onChange={handleChange} />
-        </div>
-
-        <div className="admin-form-botoes">
-          <button type="submit" disabled={enviando}>
-            {enviando ? 'A guardar...' : editandoId ? 'Guardar alterações' : 'Adicionar aluno'}
+      {aba === 'resumo' && (
+        <div className="admin-resumo">
+          <button type="button" onClick={() => setAba('alunos')}>
+            <strong>{carregando ? '...' : alunos.length}</strong>
+            Alunos registados
           </button>
-          {editandoId && (
-            <button type="button" onClick={cancelarEdicao} className="btn-cancelar">
-              Cancelar
-            </button>
-          )}
+          <button type="button" onClick={() => setAba('submissoes')}>
+            <strong>{porCorrigir}</strong>
+            Submissões por corrigir
+          </button>
         </div>
-      </form>
-
-      <div className="admin-lista-header">
-        <h2>Alunos ({listaAlunos.length})</h2>
-        <input
-          type="text"
-          placeholder="Pesquisar por nome, email ou nível..."
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          className="admin-busca"
-        />
-      </div>
-
-      {carregando ? (
-        <p>A carregar alunos...</p>
-      ) : alunosFiltrados.length === 0 ? (
-        <p>Nenhum aluno encontrado.</p>
-      ) : (
-        <table className="admin-tabela">
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>Email</th>
-              <th>Nível</th>
-              <th>Telefone</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {alunosFiltrados.map((aluno) => (
-              <tr key={aluno.id}>
-                <td>{aluno.nome}</td>
-                <td>{aluno.email}</td>
-                <td>{aluno.nivel_cefr}</td>
-                <td>{aluno.telefone}</td>
-                <td className="admin-acoes">
-                  <button onClick={() => iniciarEdicao(aluno)}>Editar</button>
-                  <button onClick={() => definirPassword(aluno.id)}>Definir password</button>
-                  <button onClick={() => apagarAluno(aluno.id)} className="btn-apagar">Apagar</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
       )}
 
-      <div className="admin-submissoes">
-        <h2>Submissões dos alunos ({listaSubmissoes.length})</h2>
-        {listaSubmissoes.length === 0 ? (
-          <p>Nenhuma submissão por enquanto.</p>
-        ) : (
-          <ul className="lista-submissoes-admin">
-            {listaSubmissoes.map((s) => (
-              <li key={s.id} className="submissao-item">
-                <p>
-                  <strong>{s.aluno_nome}</strong> — {s.titulo_exercicio} ({s.nivel})
-                </p>
-                <p className="submissao-resposta">Resposta: {s.resposta}</p>
+      {aba === 'alunos' && (
+        <>
+          <form onSubmit={handleSubmit} className="admin-form">
+            <h2>{editandoId ? 'Editar aluno' : 'Adicionar novo aluno'}</h2>
+            <div className="admin-form-grid">
+              <input type="text" name="nome" placeholder="Nome" value={form.nome} onChange={handleChange} required />
+              <input type="email" name="email" placeholder="Email" value={form.email} onChange={handleChange} required />
+              <select name="nivel_cefr" value={form.nivel_cefr} onChange={handleChange}>
+                <option value="">Nível CEFR</option>
+                {NIVEIS_CEFR.map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+              <input type="tel" name="telefone" placeholder="Telefone" value={form.telefone} onChange={handleChange} />
+            </div>
+            <div className="admin-form-botoes">
+              <button type="submit" disabled={enviando}>
+                {enviando ? 'A guardar...' : editandoId ? 'Guardar alterações' : 'Adicionar aluno'}
+              </button>
+              {editandoId && (
+                <button type="button" onClick={cancelarEdicao} className="btn-cancelar">Cancelar</button>
+              )}
+            </div>
+          </form>
 
-                {s.corrigido ? (
-                  <p className="submissao-corrigida">
-                    Nota: {s.nota ?? '—'} | Feedback: {s.feedback || 'sem comentário'}
-                  </p>
-                ) : (
-                  <div className="submissao-form-correcao">
-                    <input
-                      type="number"
-                      placeholder="Nota"
-                      value={notaTemp[s.id] ?? ''}
-                      onChange={(e) => setNotaTemp({ ...notaTemp, [s.id]: e.target.value })}
-                    />
-                    <textarea
-                      placeholder="Feedback"
-                      value={feedbackTemp[s.id] ?? ''}
-                      onChange={(e) => setFeedbackTemp({ ...feedbackTemp, [s.id]: e.target.value })}
-                    />
-                    <button onClick={() => sugerirComIA(s.id, s.resposta, s.nivel)}>Sugerir com IA</button>
-                    <button onClick={() => handleCorrigir(s.id)}>Corrigir</button>
-                  </div>
-                )}
+          <div className="admin-lista-header">
+            <h2>Alunos ({alunos.length})</h2>
+            <input
+              type="text"
+              placeholder="Pesquisar por nome, email ou nível..."
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              className="admin-busca"
+            />
+          </div>
 
-                <button onClick={() => apagarSubmissao(s.id)} className="btn-apagar">Apagar</button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      <InscricoesAdmin />
-      <AulasAdmin alunos={alunos} />
-      <AtividadePorAluno alunos={listaAlunos} submissoes={listaSubmissoes} />
-<AtribuirTeste alunos={listaAlunos} />
-<ResultadosTestesAdmin/>
-<MateriaisAdmin/>
-      {isAdmin && <GestaoProfessores />}
+          {carregando ? (
+            <p>A carregar alunos...</p>
+          ) : alunosFiltrados.length === 0 ? (
+            <p>Nenhum aluno encontrado.</p>
+          ) : (
+            <div className="admin-tabela-scroll">
+              <table className="admin-tabela">
+                <thead>
+                  <tr><th>Nome</th><th>Email</th><th>Nível</th><th>Telefone</th><th>Ações</th></tr>
+                </thead>
+                <tbody>
+                  {alunosFiltrados.map((aluno) => (
+                    <tr key={aluno.id}>
+                      <td>{aluno.nome}</td>
+                      <td>{aluno.email}</td>
+                      <td>{aluno.nivel_cefr}</td>
+                      <td>{aluno.telefone}</td>
+                      <td className="admin-acoes">
+                        <button onClick={() => iniciarEdicao(aluno)}>Editar</button>
+                        <button onClick={() => definirPassword(aluno.id)}>Definir password</button>
+                        <button onClick={() => apagarAluno(aluno.id)} className="btn-apagar">Apagar</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+
+      {aba === 'inscricoes' && <InscricoesAdmin />}
+
+      {aba === 'aulas' && (
+        <>
+          <AulasAdmin alunos={alunos} />
+          <MateriaisAdmin />
+        </>
+      )}
+
+      {aba === 'testes' && (
+        <>
+          <AtribuirTeste alunos={alunos} />
+          <ResultadosTestesAdmin />
+          <AtividadePorAluno alunos={alunos} submissoes={submissoes} />
+        </>
+      )}
+
+      {aba === 'submissoes' && (
+        <div className="admin-submissoes">
+          <h2>Submissões dos alunos ({submissoes.length})</h2>
+          {submissoes.length === 0 ? (
+            <p>Nenhuma submissão por enquanto.</p>
+          ) : (
+            <ul className="lista-submissoes-admin">
+              {submissoes.map((s) => (
+                <li key={s.id} className="submissao-item">
+                  <p><strong>{s.aluno_nome}</strong> — {s.titulo_exercicio} ({s.nivel})</p>
+                  <p className="submissao-resposta">Resposta: {s.resposta}</p>
+                  {s.corrigido ? (
+                    <p className="submissao-corrigida">
+                      Nota: {s.nota ?? '—'} | Feedback: {s.feedback || 'sem comentário'}
+                    </p>
+                  ) : (
+                    <div className="submissao-form-correcao">
+                      <input
+                        type="number"
+                        placeholder="Nota"
+                        value={notaTemp[s.id] ?? ''}
+                        onChange={(e) => setNotaTemp({ ...notaTemp, [s.id]: e.target.value })}
+                      />
+                      <textarea
+                        placeholder="Feedback"
+                        value={feedbackTemp[s.id] ?? ''}
+                        onChange={(e) => setFeedbackTemp({ ...feedbackTemp, [s.id]: e.target.value })}
+                      />
+                      <button onClick={() => sugerirComIA(s.id, s.resposta, s.nivel)}>Sugerir com IA</button>
+                      <button onClick={() => handleCorrigir(s.id)}>Corrigir</button>
+                    </div>
+                  )}
+                  <button onClick={() => apagarSubmissao(s.id)} className="btn-apagar">Apagar</button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {aba === 'professores' && isAdmin && <GestaoProfessores />}
     </div>
   );
 }
