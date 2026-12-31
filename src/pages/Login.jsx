@@ -32,8 +32,6 @@ function Login() {
       localStorage.setItem('papel', papel);
       if (data.nome) localStorage.setItem('nome', data.nome);
 
-   console.log('login data:', data);
-
 const destinos = {
   aluno: '/aluno',
   admin: '/admin',
