@@ -215,7 +215,8 @@ router.post("/", verificarAluno, async (req, res) => {
 
               generationConfig: {
                 temperature: 0.7,
-                maxOutputTokens: 350
+                maxOutputTokens: 2048,
+                thinkingConfig: {thinkingBudget: 0 }
               }
             })
           }
@@ -335,7 +336,7 @@ router.post("/", verificarAluno, async (req, res) => {
         "Gemini não devolveu texto:",
         data.promptFeedback || data.candidates
       );
-
+console.log("finishReason:", data.candidates?.[0]?.finishReason);
       return res.status(502).json({
         error: "A IA não conseguiu gerar uma resposta. Tenta novamente."
       });
