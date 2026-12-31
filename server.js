@@ -26,6 +26,7 @@ import {
   criarAluno,
   minhasAulas,
   atualizarAula,
+  verificarGestor,
 } from './backend/auth.js';
 import { meuPerfil } from './backend/alunoAuth.js';
 
@@ -71,7 +72,7 @@ app.get('/api/aluno/aulas', verificarAluno, minhasAulas);
 app.get('/api/alunos/me', verificarAluno, meuPerfil);
 app.use("/api/ai", aiRoute);
 app.use('/api/teacher-assistant', teacherAssistant);
-app.use('/api/admins' verificarGestor, adminsRouter);
+app.use('/api/admins', verificarGestor, adminsRouter);
 
 // ---- Testes (sistema de avaliação) ----
 app.use('/api/aulas-concluidas', aulasConcluidasRouter);
@@ -130,6 +131,7 @@ app.post('/api/alunos', verificarProfessor, criarAluno);
 app.patch('/api/aulas/:id', verificarProfessor, atualizarAula);
 app.use('/api/professor', verificarProfessor, professorRouter);
 app.use('/api/alunos', verificarProfessor, alunosRouter);
+app.use('/api/admins', verificarGestor, adminsRouter);
 
 // ---- Routers genéricos ----
 app.use('/api/submissoes', submissoesRouter); // a proteção está dentro do router
