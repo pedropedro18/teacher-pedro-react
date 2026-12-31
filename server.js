@@ -11,6 +11,7 @@ import inscricoesRouter from './backend/inscricoes.js';
 import aiRoute from "./backend/ai-route.js";
 import teacherAssistant from './backend/teacherAssistant.js';
 import bibliotecaRouter from './backend/biblioteca.js';
+import dminsRouter from './backend.js';
 console.log("DB host:", new URL(process.env.DATABASE_URL).host);
 
 // ---------- Autenticação ----------
@@ -70,6 +71,7 @@ app.get('/api/aluno/aulas', verificarAluno, minhasAulas);
 app.get('/api/alunos/me', verificarAluno, meuPerfil);
 app.use("/api/ai", aiRoute);
 app.use('/api/teacher-assistant', teacherAssistant);
+app.use('/api/admins' verificarGestor, adminsRouter);
 
 // ---- Testes (sistema de avaliação) ----
 app.use('/api/aulas-concluidas', aulasConcluidasRouter);

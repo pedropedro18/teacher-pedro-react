@@ -8,6 +8,7 @@ import AtribuirTeste from './AtribuirTeste';
 import MateriaisAdmin from '../MateriaisAdmin';
 import InscricoesAdmin from './InscricoesAdmin';
 import AulasAdmin from '../AulasAdmin';
+import GestaoAdmins from '../GestaoAdmins';
 
 const API_URL = '/api/alunos';
 const LOGIN_PATH = '/login';
@@ -62,7 +63,7 @@ async function apiFetch(url, options = {}) {
 
 export default function Admin() {
   const isAdmin = isAdminPapel(getPapel());
-
+  const isGestor = lerPayloadToken()?.gestor === true;
   const [aba, setAba] = useState('resumo');
   const [alunos, setAlunos] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -264,7 +265,9 @@ export default function Admin() {
     ['aulas', 'Aulas e materiais'],
     ['testes', 'Testes'],
     ['submissoes', `Submissões (${porCorrigir})`],
+     ['admin' && isGestor && <GestaoAdmins />],
     ...(isAdmin ? [['professores', 'Professores']] : []),
+    ...(isGestor ? [['admins', 'Admins']] : []),
   ];
 
   return (

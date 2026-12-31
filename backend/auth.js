@@ -1,5 +1,14 @@
 // backend/auth.js — substitui o ficheiro atual (mantém os nomes exportados).
 // Instalar: npm i express-rate-limit jsonwebtoken bcryptjs
+const u = (await pool.query(
+      `SELECT id, nome, password_hash, papel FROM utilizadores
+        WHERE LOWER(email) = $1 AND papel IN ('admin', 'professor')`,
+      [email]
+    )).rows[0];
+    if (u?.password_hash && (await bcrypt.compare(password, u.password_hash))) {
+      const token = jwt.sign({ id: u.id, email, papel: u.papel }, SECRET, { expiresIn: '12h' });
+      return res.json({ token, papel: u.papel, nome: u.nome });
+    }
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
@@ -42,7 +51,7 @@ export async function login(req, res) {
     if (conta) {
       const ok = await bcrypt.compare(password, conta.hash);
       if (!ok) return res.status(401).json({ error: 'Credenciais inválidas' });
-      const token = jwt.sign({ email, papel: conta.papel }, SECRET, { expiresIn: '7d' });
+      const token = jwt.sign({ email, papel: conta.papel, gestor: conta.papel === 'admin' }, SECRET, { expiresIn: '7d' });
       return res.json({ token, papel: conta.papel });
     }
 
@@ -242,4 +251,12 @@ export async function atualizarAula(req, res) {
     console.error(e);
     res.status(500).json({ error: 'Erro ao atualizar' });
   }
+}
+export function verificarGestor(req, res, next) {
+  const d = lerToken(req);
+  if (!d || d.papel !== 'admin' || d.email !== ADMIN_EMAIL) {
+    return res.status(403).json({ error: 'Só o gestor pode fazer isto' });
+  }
+  req.user = d;
+  next();
 }
