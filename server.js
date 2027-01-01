@@ -45,7 +45,7 @@ import submissoesRouter from './backend/submissoes.js';
 import { corrigirComIA } from './backend/corrigirIA.js';
 
 const __filename = fileURLToPath(import.meta.url);
-const _dirname = path.dirname(_filename);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3000;
