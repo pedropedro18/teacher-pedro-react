@@ -22,22 +22,22 @@ export default async function handler(req, res) {
   }
 
   try {
-    const alunos = await pool.query(`
+   const alunos = await pool.query(`
       SELECT a.id, a.nome,
              COUNT(r.id) AS tentativas,
              ROUND(100.0 * SUM(r.acertos) / NULLIF(SUM(r.total), 0)) AS media,
-             MAX(r.data_criacao) AS ultimo
+             MAX(r.criado_em) AS ultimo
       FROM alunos a
-      LEFT JOIN resultados r ON r.aluno_id = a.id
+      LEFT JOIN resultados r ON LOWER(r.aluno) = LOWER(a.nome)
       GROUP BY a.id, a.nome
       ORDER BY media ASC NULLS FIRST
     `);
     const topicos = await pool.query(`
-      SELECT topico,
+      SELECT 'Teste ' || teste_id AS topico,
              ROUND(100.0 * SUM(acertos) / NULLIF(SUM(total), 0)) AS media,
              COUNT(*) AS tentativas
       FROM resultados
-      GROUP BY topico
+      GROUP BY teste_id
       ORDER BY media ASC
       LIMIT 5
     `);
