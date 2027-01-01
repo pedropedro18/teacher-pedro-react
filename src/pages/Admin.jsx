@@ -63,7 +63,7 @@ async function apiFetch(url, options = {}) {
 
 export default function Admin() {
   const isAdmin = isAdminPapel(getPapel());
-  const ehGestor = getPapel() === 'gestor' || localStorage.getItem('gestor') === 'true';
+  const isGestor = getPapel() === 'gestor' || localStorage.getItem('gestor') === 'true';
   const [aba, setAba] = useState('resumo');
   const [alunos, setAlunos] = useState([]);
   const [carregando, setCarregando] = useState(true);
