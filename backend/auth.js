@@ -35,7 +35,6 @@ export async function login(req, res) {
     // 1) Contas definidas no .env (admin e professor)
     const contas = [
       { papel: 'admin', email: ADMIN_EMAIL, hash: ADMIN_PASSWORD_HASH },
-      { papel: 'professor', email: PROF_EMAIL, hash: PROF_HASH },
     ];
     const conta = contas.find((c) => c.email && c.hash && c.email === email);
 
