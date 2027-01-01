@@ -271,7 +271,7 @@ export default function Header() {
           <li>
             {role ? (
               <button type="button" className="dropdown-toggle" onClick={handleLogout}>
-                Sair ({ROLE_LABELS[role] || role})
+                Sair ({role === 'admin' && localStorage.getItem('gestor') === 'true' ? 'Gestor' : ROLE_LABELS[role] || role})
               </button>
             ) : (
               <Link to="/login" onClick={closeAll}>
