@@ -18,7 +18,6 @@ export default function Desempenho() {
   return (
     
     <div>
-      <h2 style={{ color: "yellow" }}>TESTE DESEMPENHO</h2>
       <h2>Desempenho dos alunos</h2>
       <table>
         <thead>
