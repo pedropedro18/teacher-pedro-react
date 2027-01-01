@@ -63,7 +63,7 @@ async function apiFetch(url, options = {}) {
 
 export default function Admin() {
   const isAdmin = isAdminPapel(getPapel());
-  const isGestor = lerPayloadToken()?.gestor === true;
+  const ehGestor = getPapel() === 'gestor' || localStorage.getItem('gestor') === 'true';
   const [aba, setAba] = useState('resumo');
   const [alunos, setAlunos] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -265,7 +265,7 @@ export default function Admin() {
     ['aulas', 'Aulas e materiais'],
     ['testes', 'Testes'],
     ['submissoes', `Submissões (${porCorrigir})`],
-    ...(isAdmin ? [['professores', 'Professores']] : []),
+    ...(isAdmin && !isGestor ? [['professores', 'Professores']] : []),
     ...(isGestor ? [['admins', 'Admins']] : []),
   ];
 
