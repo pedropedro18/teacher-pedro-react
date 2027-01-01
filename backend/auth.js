@@ -45,7 +45,22 @@ export async function login(req, res) {
       const token = jwt.sign({ email, papel: conta.papel, gestor: conta.papel === 'admin' && email === ADMIN_EMAIL }, SECRET, { expiresIn: '7d' });
       return res.json({ token, papel: conta.papel, gestor: conta.papel === 'admin' && email === ADMIN_EMAIL});
     }
+// Admins e professores guardados na base de dados
+    const u = (await pool.query(
+      'SELECT id, nome, email, papel, password_hash FROM utilizadores WHERE LOWER(email) = $1',
+      [email]
+    )).rows[0];
 
+    if (u && ['admin', 'professor'].includes(u.papel)) {
+      const certo = u.password_hash ? await bcrypt.compare(password, u.password_hash) : false;
+      if (!certo) return res.status(401).json({ error: 'Credenciais inválidas' });
+      const token = jwt.sign(
+        { id: u.id, nome: u.nome, email, papel: u.papel, gestor: false },
+        SECRET,
+        { expiresIn: '7d' }
+      );
+      return res.json({ token, papel: u.papel, nome: u.nome, gestor: false });
+    }
     // 2) Alunos guardados na base de dados
     const { rows } = await pool.query(
       `SELECT id, nome, email, nivel_cefr, password_hash
