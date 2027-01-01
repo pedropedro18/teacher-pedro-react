@@ -119,10 +119,10 @@ export default function Landing() {
       <div className="lp-hero" id="inicio">
         <div className="lp-wrap">
           <div>
-            <span className="lp-selo">✓ Ensino certificado Maple Bear</span>
-            <h1>Aprenda inglês com o Teacher Pedro</h1>
+            <span className="lp-selo">✓ Professor com formação Maple Bear</span>
+            <h1>SmartEdu</h1>
             <p className="lp-sub">
-              Aulas para todos os níveis, do A1 ao C2, adaptadas ao teu ritmo e aos teus objetivos.
+              Aprenda, pratica e evolui. Inglês do A1 ao C2 com o Teacher Pedro.
             </p>
             <div className="lp-acoes">
               <a className="lp-btn lp-btn-amarelo" href="#inscricao">Inscrever-me</a>
