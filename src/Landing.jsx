@@ -122,7 +122,7 @@ export default function Landing() {
             <span className="lp-selo">✓ Professor com formação Maple Bear</span>
             <h1>SmartEdu</h1>
             <p className="lp-sub">
-              Aprenda, pratica e evolui. Inglês do A1 ao C2 com o Teacher Pedro.
+              Aprende, pratica e evolui. Inglês do A1 ao C2 com o Teacher Pedro.
             </p>
             <div className="lp-acoes">
               <a className="lp-btn lp-btn-amarelo" href="#inscricao">Inscrever-me</a>
