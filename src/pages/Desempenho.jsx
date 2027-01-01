@@ -5,7 +5,7 @@ export default function Desempenho() {
   const [erro, setErro] = useState("");
 
   useEffect(() => {
-    const token = localStorage.getItem("Token"); // ajuste a chave
+    const token = localStorage.getItem("token"); // ajuste a chave
     fetch("/api/desempenho", { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then(setDados)
