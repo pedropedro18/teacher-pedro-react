@@ -4,15 +4,16 @@ import { fileURLToPath } from 'url';
 import express from 'express';
 import cors from 'cors';
 import pg from 'pg';
-import testesRouter from "./testes.js";
+import rateLimit from 'express-rate-limit';
+import testesRouter from './testes.js';
 import atribuicoesRouter from './src/pages/atribuicoes.js';
-import aulasConcluidasRouter from './backend/aulasConcluidas.js'
+import aulasConcluidasRouter from './backend/aulasConcluidas.js';
 import inscricoesRouter from './backend/inscricoes.js';
-import aiRoute from "./backend/ai-route.js";
+import aiRoute from './backend/ai-route.js';
 import teacherAssistant from './backend/teacherAssistant.js';
 import bibliotecaRouter from './backend/biblioteca.js';
 import adminsRouter from './backend/admins.js';
-console.log("DB host:", new URL(process.env.DATABASE_URL).host);
+console.log('DB host:', new URL(process.env.DATABASE_URL).host);
 
 // ---------- Autenticação ----------
 import {
@@ -35,8 +36,8 @@ import alunosRouter from './backend/alunos.js';
 import aulasRouter from './backend/aulas.js';
 import certificadoRouter from './backend/certificado.js';
 import materiaisRouter from './backend/materiais.js';
-import professorRouter from './backend/Professor.js'; // atenção ao P maiúsculo (Linux/Vercel distinguem)
-import professoresRouter from './backend/professores.js'; // gestão de professores (admin)
+import professorRouter from './backend/Professor.js'; // atenção ao P maiúsculo
+import professoresRouter from './backend/professores.js';
 import resultadoRouter from './backend/resultado.js';
 import submissoesRouter from './backend/submissoes.js';
 
@@ -44,7 +45,7 @@ import submissoesRouter from './backend/submissoes.js';
 import { corrigirComIA } from './backend/corrigirIA.js';
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const _dirname = path.dirname(_filename);
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -55,28 +56,36 @@ const pool = new pg.Pool({
   ssl: { rejectUnauthorized: false },
 });
 
-app.set('trust proxy', 1); // necessário na Vercel/Render para o limite de tentativas
+app.set('trust proxy', 1);
 app.use(cors());
 app.use(express.json());
-/* =====================================================================
-   API
-   A ORDEM IMPORTA: rotas específicas primeiro, routers genéricos depois.
-   ===================================================================== */
 
-// ---- Logins (públicos, com limite de tentativas) ----
-app.post('/api/login', limiteLogin, login); // admin, professor e aluno
-app.post('/api/professor/login', limiteLogin, loginProfessor); // professor
-app.post('/api/aluno/login', limiteLogin, loginAluno); // aluno
-// ---- Aluno (token de aluno) ----
+// Limite para a correção com IA
+const limiteIA = rateLimit({
+  windowMs: 60 * 1000,
+  max: 5,
+  message: { erro: 'Demasiados pedidos. Espera um minuto.' },
+});
+
+/* ===== API (a ordem importa) ===== */
+
+// ---- Logins ----
+app.post('/api/login', limiteLogin, login);
+app.post('/api/professor/login', limiteLogin, loginProfessor);
+app.post('/api/aluno/login', limiteLogin, loginAluno);
+
+// ---- Aluno ----
 app.get('/api/aluno/aulas', verificarAluno, minhasAulas);
 app.get('/api/alunos/me', verificarAluno, meuPerfil);
-app.use("/api/ai", aiRoute);
+app.use('/api/ai', aiRoute);
 app.use('/api/teacher-assistant', teacherAssistant);
+
+// ---- Admins (só gestor) ----
 app.use('/api/admins', verificarGestor, adminsRouter);
 
-// ---- Testes (sistema de avaliação) ----
+// ---- Aulas concluídas ----
 app.use('/api/aulas-concluidas', aulasConcluidasRouter);
-app.use('/api/inscricoes', inscricoesRouter);
+
 // ---- Inscrições: listar e marcar como pago (só admin) ----
 app.get('/api/inscricoes', verificarAdmin, async (req, res) => {
   try {
@@ -101,9 +110,14 @@ app.put('/api/inscricoes/:id/pagar', verificarAdmin, async (req, res) => {
     res.status(500).json({ erro: 'Falha ao marcar como pago' });
   }
 });
+
+// Router público das inscrições (depois das rotas protegidas)
+app.use('/api/inscricoes', inscricoesRouter);
+
+// ---- Testes ----
 app.use('/api/testes', testesRouter(pool));
 app.use('/api/testes-atribuidos', atribuicoesRouter(pool, { verificarProfessor, verificarAluno }));
-// ---- Resultados dos testes (só professor/admin) ----
+
 app.get('/api/resultados-testes', verificarProfessor, async (req, res) => {
   try {
     const r = await pool.query(
@@ -120,39 +134,34 @@ app.get('/api/resultados-testes', verificarProfessor, async (req, res) => {
   }
 });
 
-// ---- Biblioteca digital (lista aberta; upload e apagar só professor/admin) ----
+// ---- Biblioteca ----
 app.use('/api/biblioteca', bibliotecaRouter(pool, { verificarProfessor }));
 
-// ---- Admin (só admin): gestão de professores ----
+// ---- Professores (só admin) ----
 app.use('/api/professores', verificarAdmin, professoresRouter);
 
-// ---- Professor / admin (token de professor ou admin) ----
+// ---- Professor / admin ----
 app.post('/api/alunos', verificarProfessor, criarAluno);
 app.patch('/api/aulas/:id', verificarProfessor, atualizarAula);
 app.use('/api/professor', verificarProfessor, professorRouter);
 app.use('/api/alunos', verificarProfessor, alunosRouter);
-app.use('/api/admins', verificarGestor, adminsRouter);
 
 // ---- Routers genéricos ----
-app.use('/api/submissoes', submissoesRouter); // a proteção está dentro do router
+app.use('/api/submissoes', submissoesRouter);
 app.use('/api/aulas', aulasRouter);
 app.use('/api/materiais', materiaisRouter);
 app.use('/api/aluno', resultadoRouter);
 app.use('/api', certificadoRouter);
 
 // ---- Correção com IA ----
-app.post('/api/corrigir', async (req, res) => {
+app.post('/api/corrigir', limiteIA, async (req, res) => {
   const { texto, nivel } = req.body || {};
-
   if (!texto || !nivel) {
     return res.status(400).json({ erro: 'Texto e nível são obrigatórios' });
   }
-
   try {
     const resultado = await corrigirComIA(texto, nivel);
-    if (!resultado) {
-      return res.status(500).json({ erro: 'Erro ao corrigir o texto' });
-    }
+    if (!resultado) return res.status(500).json({ erro: 'Erro ao corrigir o texto' });
     res.json(resultado);
   } catch (err) {
     console.error('Erro em /api/corrigir:', err);
@@ -160,20 +169,14 @@ app.post('/api/corrigir', async (req, res) => {
   }
 });
 
-/* =====================================================================
-   Frontend (build do React)
-   ===================================================================== */
+/* ===== Frontend (build do React) ===== */
 app.use(express.static(path.join(__dirname, 'dist')));
 
-// Qualquer rota que não seja da API cai no index.html (o React Router assume)
 app.get('/*splat', (req, res) => {
   res.sendFile(path.join(__dirname, 'dist', 'index.html'));
 });
 
-/* =====================================================================
-   Arranque
-   ===================================================================== */
-// Só arranca localmente; na Vercel o app é usado como função
+/* ===== Arranque ===== */
 if (!process.env.VERCEL) {
   app.listen(PORT, () => {
     console.log(`Servidor a correr em http://localhost:${PORT}`);
