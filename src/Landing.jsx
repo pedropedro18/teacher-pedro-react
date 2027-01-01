@@ -126,7 +126,7 @@ export default function Landing() {
             </p>
             <div className="lp-acoes">
               <a className="lp-btn lp-btn-amarelo" href="#inscricao">Inscrever-me</a>
-              <Link className="lp-btn lp-btn-contorno" to="/cursos?vista=programa">Ver cursos</Link>
+              <Link className="lp-btn lp-btn-contorno" to="/login">Entrar</Link>
             </div>
           </div>
           <div className="lp-resumo" aria-label="Resumo do curso">
@@ -137,24 +137,24 @@ export default function Landing() {
         </div>
       </div>
 
-      {/* Apresentação */}
+      {/* Plataforma */}
       <section className="lp-secao" id="sobre">
         <div className="lp-wrap lp-sobre">
           <div>
-            <h2>Um professor, um plano feito para ti</h2>
+            <h2>Tudo para aprender num só lugar</h2>
             <p>
-              O Teacher Pedro ensina inglês com formação certificada Maple Bear. Cada aluno começa com um
-              ponto de partida claro e segue um plano por níveis, com explicações simples em português
-              e muita prática em inglês.
+              Na SmartEdu segues um plano por níveis, estudas entre as aulas
+              e acompanhas o teu progresso.
             </p>
             <p>
-              Tens vídeos, fichas em PDF e exercícios na Área do Aluno para estudar entre as aulas.
+              Aulas do Teacher Pedro, com explicações simples em português
+              e muita prática em inglês.
             </p>
           </div>
           <ul className="lp-pontos">
-            <li><b>Aulas personalizadas</b><span>O conteúdo acompanha o teu nível e o teu objetivo.</span></li>
-            <li><b>Materiais sempre à mão</b><span>Vídeos, PDF e exercícios na Área do Aluno.</span></li>
-            <li><b>Do zero à fluência</b><span>Seis níveis, de A1 a C2, com progressão clara.</span></li>
+            <li><b>Aulas</b><span>Conteúdo de acordo com o teu nível.</span></li>
+            <li><b>Materiais e exercícios</b><span>Vídeos, PDF e exercícios na Área do Aluno.</span></li>
+            <li><b>Testes e progresso</b><span>Vê o que já sabes e o que falta treinar.</span></li>
           </ul>
         </div>
       </section>
@@ -231,7 +231,7 @@ export default function Landing() {
               <a className="lp-btn lp-btn-azul" href={linkComprovativo} target="_blank" rel="noopener noreferrer">
                 Enviar comprovativo no WhatsApp
               </a>
-              <button type="button" className="lp-btn lp-btn-contorno" onClick={novaInscricao}>
+              <button type="button" className="lp-btn lp-btn-azul" onClick={novaInscricao}>
                 Fazer outra inscrição
               </button>
             </div>
@@ -291,7 +291,7 @@ export default function Landing() {
       </div>
 
       <footer className="lp-rodape">
-        <div className="lp-wrap">Teacher Pedro – Aulas de Inglês</div>
+        <div className="lp-wrap">SmartEdu – Teacher Pedro</div>
       </footer>
     </div>
   );
