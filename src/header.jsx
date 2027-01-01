@@ -241,10 +241,10 @@ export default function Header() {
             </ul>
           </li>
 
-          {role === 'admin' && (
-            <li>
-              <Link to="/admin" onClick={closeAll}>
-                Admin
+          {(role === 'gestor' || role === 'admin') && (
+  <li>
+    <Link to="/admin" onClick={closeAll}>
+      {role === 'gestor' ? 'Gestor' : 'Admin'}
               </Link>
             </li>
           )}
