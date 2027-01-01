@@ -43,7 +43,7 @@ export async function login(req, res) {
       const ok = await bcrypt.compare(password, conta.hash);
       if (!ok) return res.status(401).json({ error: 'Credenciais inválidas' });
       const token = jwt.sign({ email, papel: conta.papel, gestor: conta.papel === 'admin' }, SECRET, { expiresIn: '7d' });
-      return res.json({ token, papel: conta.papel });
+      return res.json({ token, papel: conta.papel, gestor: conta.papel === 'admin' && email === ADMIN_EMAIL});
     }
 
     // 2) Alunos guardados na base de dados

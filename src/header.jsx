@@ -241,13 +241,13 @@ export default function Header() {
             </ul>
           </li>
 
-          {(role === 'gestor' || role === 'admin') && (
+     {role === 'admin' && (
   <li>
     <Link to="/admin" onClick={closeAll}>
-      {role === 'gestor' ? 'Gestor' : 'Admin'}
-              </Link>
-            </li>
-          )}
+      {localStorage.getItem('gestor') === 'true' ? 'Gestor' : 'Admin'}
+    </Link>
+  </li>
+)}
 
  {isStaff && (
   <>

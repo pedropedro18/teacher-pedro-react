@@ -29,7 +29,7 @@ function Login() {
       const papel = String(data.papel || '').toLowerCase();
 
       localStorage.setItem('token', data.token);
-      localStorage.setItem('papel', papel);
+      localStorage.setItem('gestor', String(data.gestor === true));
       if (data.nome) localStorage.setItem('nome', data.nome);
 
 const destinos = {
