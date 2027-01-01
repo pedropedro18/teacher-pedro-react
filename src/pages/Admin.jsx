@@ -261,7 +261,7 @@ export default function Admin() {
   const abas = [
     ['resumo', 'Resumo'],
     ['alunos', 'Alunos'],
-    ['inscricoes', 'Inscrições'],
+    ...(isAdmin ? [['inscricoes', 'Inscrições']] : []),
     ['aulas', 'Aulas e materiais'],
     ['testes', 'Testes'],
     ['submissoes', `Submissões (${porCorrigir})`],
