@@ -6,7 +6,8 @@ function verificarProfessor(req) {
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : null;
   if (!token) return null;
   try {
-    return jwt.verify(token, process.env.PROFESSOR_JWT_SECRET);
+    const d = jwt.verify(token, process.env.JWT_SECRET);
+    return ['professor', 'admin'].includes(d.papel) ? d : null;
   } catch {
     return null;
   }
