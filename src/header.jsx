@@ -249,7 +249,7 @@ export default function Header() {
   </li>
 )}
 
- {isStaff && (
+ {isStaff && localStorage.getItem('gestor') !== 'true' && (
   <>
     <li>
       <Link to="/professor" onClick={closeAll}>Área do Professor</Link>
