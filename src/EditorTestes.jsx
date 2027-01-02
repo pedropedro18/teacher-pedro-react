@@ -101,7 +101,7 @@ export default function EditorTestes({ token }) {
   };
 
   return (
-      <section style={{ display: "block", maxWidth: 600, margin: "0 auto", padding: 16 }}>
+      <section style={{ display: "block", maxWidth: 600, margin: "0 auto", padding: "120px 16px 16px" }}>
      <h2>Editar testes</h2>
       {lista.map((t) => (
         <button key={t.id} disabled={ocupado} onClick={() => abrir(t.id)}>
