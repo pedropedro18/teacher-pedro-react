@@ -661,14 +661,6 @@ export default function Aluno() {
                 >
                   Ouvir leitura
                 </button>{" "}
-                <button
-                  disabled={bloqueado}
-                  title={bloqueado ? "Ouve a leitura ou o áudio primeiro" : ""}
-                  style={{ opacity: bloqueado ? 0.5 : 1, cursor: bloqueado ? "not-allowed" : "pointer" }}
-                  onClick={() => alternarAula(n, a.titulo, feita)}
-                >
-                  {feita ? "Desmarcar" : "Marcar como concluída"}
-                </button>
                 {a.audio && (
                   <audio
                     controls
