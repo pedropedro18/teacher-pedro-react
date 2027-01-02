@@ -1,4 +1,3 @@
-import './Chat.css';
 import './App.css';
 import Landing from './Landing';
 import { Routes, Route, Navigate } from 'react-router-dom';
@@ -6,7 +5,6 @@ import Materiais from './Materiais';
 import MateriaisAdmin from './MateriaisAdmin';
 import Header from './header';
 import Contacto from './pages/Contacto';
-import Chat from './Chat';
 import Admin from './pages/Admin';
 import TesteAluno from "./TesteAluno";
 import Cursos from './Cursos';
