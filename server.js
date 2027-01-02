@@ -115,7 +115,7 @@ app.put('/api/inscricoes/:id/pagar', verificarAdmin, async (req, res) => {
 app.use('/api/inscricoes', inscricoesRouter);
 
 // ---- Testes ----
-app.use('/api/testes', testesRouter(pool));
+app.use('/api/testes', testesRouter(pool, { verificarProfessor, verificarAluno }));
 app.use('/api/testes-atribuidos', atribuicoesRouter(pool, { verificarProfessor, verificarAluno }));
 
 app.get('/api/resultados-testes', verificarProfessor, async (req, res) => {
