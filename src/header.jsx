@@ -196,7 +196,7 @@ export default function Header() {
   return (
     <header className={`site-header ${menuOpen ? 'open' : ''}`}>
       <Link to="/" className="logo" onClick={closeAll}>
-        Tp
+        SmartEdu
       </Link>
 
       <nav>

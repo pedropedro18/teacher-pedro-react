@@ -26,11 +26,7 @@ export default function Hero() {
           <span className="hero-stat-number">8-12 semanas</span>
           <span className="hero-stat-label">Por nível de inglês</span>
         </div>
-        <div className="hero-stat">
-          <span className="hero-stat-number">3 áreas</span>
-          <span className="hero-stat-label">Inglês, Excel e programação</span>
         </div>
-      </div>
     </section>
   );
 }
