@@ -639,41 +639,6 @@ export default function Aluno() {
       </section>
 
       {niveis.length === 0 && <p>Ainda não tens níveis atribuídos.</p>}
-      {niveis.map((n) => (
-        <section key={n} style={{ display: "block", marginBottom: 24 }}>
-          <h3>Nível {n}</h3>
-          {(AULAS[n] || []).map((a) => {
-            const feita = feitas.includes(a.titulo);
-            const vista = vistasNivel.includes(a.titulo);
-            const bloqueado = !feita && !vista;
-            return (
-              <div key={a.titulo} style={cartao}>
-                <h4 style={{ margin: "0 0 6px" }}>
-                  {feita ? "✅ " : ""}
-                  {a.titulo}
-                </h4>
-                <p style={{ margin: "0 0 8px" }}>{a.texto}</p>
-                <button
-                  onClick={() => {
-                    marcarVista(n, a.titulo);
-                    ouvir(a.texto);
-                  }}
-                >
-                  Ouvir leitura
-                </button>{" "}
-                {a.audio && (
-                  <audio
-                    controls
-                    src={a.audio}
-                    onPlay={() => marcarVista(n, a.titulo)}
-                    style={{ display: "block", marginTop: 8 }}
-                  />
-                )}
-              </div>
-            );
-          })}
-        </section>
-      ))}
     </div>
   );
 }
