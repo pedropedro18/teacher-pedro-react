@@ -24,6 +24,7 @@ import Desempenho from './pages/Desempenho';
 import TeacherAssistant from './TeacherAssistant';
 import Biblioteca from './Biblioteca.jsx';
 import WhatsAppButton from './components/WhatsAppButton.jsx';
+import EditorTestes from './EditorTestes';
 
 function App() {
   return (
@@ -85,7 +86,14 @@ function App() {
             </RotaProtegida>
           }
         />
-
+<Route
+  path="/editor-testes"
+  element={
+    <RotaProtegida papeis={['professor', 'admin']}>
+      <EditorTestes token={localStorage.getItem('token')} />
+    </RotaProtegida>
+  }
+/>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <WhatsAppButton />
