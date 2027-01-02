@@ -4,9 +4,6 @@ import { verificarAluno } from './alunoAuth.js';
 
 const router = express.Router();
 
-const ORDEM = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-const AULAS_POR_NIVEL = 5;
-
 /*
   Corre isto uma vez na base de dados:
 
@@ -70,7 +67,7 @@ router.get('/', verificarAluno, async (req, res) => {
   }
 });
 
-// Marca uma aula como concluída (e sobe de nível se completou o nível)
+// Marca uma aula como concluída (já não muda o nível)
 router.post('/', verificarAluno, async (req, res) => {
   const { nivel, aula } = req.body || {};
   if (!nivel || !aula) {
@@ -95,30 +92,6 @@ router.post('/', verificarAluno, async (req, res) => {
        ON CONFLICT DO NOTHING`,
       [req.aluno.id, nivelUp, String(aula)]
     );
-
-    // Conta as aulas diferentes concluídas neste nível
-    const { rows } = await db.query(
-      `SELECT COUNT(DISTINCT aula)::int AS total
-       FROM aulas_concluidas
-       WHERE aluno_id = $1 AND nivel = $2`,
-      [req.aluno.id, nivelUp]
-    );
-
-    const idx = ORDEM.indexOf(nivelUp);
-    const proximo = ORDEM[idx + 1];
-
-    if (rows[0].total >= AULAS_POR_NIVEL && proximo) {
-      // Só sobe se o aluno ainda estiver neste nível
-      const up = await db.query(
-        `UPDATE alunos SET nivel_cefr = $1
-         WHERE id = $2 AND UPPER(nivel_cefr) = $3
-         RETURNING nivel_cefr`,
-        [proximo, req.aluno.id, nivelUp]
-      );
-      if (up.rowCount > 0) {
-        return res.json({ ok: true, subiu: true, novoNivel: proximo });
-      }
-    }
 
     res.json({ ok: true, subiu: false });
   } catch (err) {
