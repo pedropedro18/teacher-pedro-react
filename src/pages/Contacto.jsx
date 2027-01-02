@@ -28,7 +28,7 @@ export default function Contacto() {
           <input
             type="text"
             name="nome"
-            placeholder="O seu nome"
+            placeholder="O teu nome"
             value={form.nome}
             onChange={handleChange}
             required
@@ -51,7 +51,7 @@ export default function Contacto() {
           Mensagem
           <textarea
             name="mensagem"
-            placeholder="Conte-me sobre o que precisa..."
+            placeholder="Conta-me o que precisas..."
             rows="5"
             value={form.mensagem}
             onChange={handleChange}
