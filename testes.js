@@ -162,7 +162,7 @@ export default function testesRouter(pool, { verificarProfessor, verificarAluno 
       [nome, alunoId, t.id, nota, acertos, p.length, JSON.stringify(respostas)]
     );
 
-    // Passa de nível quando estiver aprovado em todos os testes do nível atual
+    // Passa de nível com as três áreas criadas e todos os testes do nível aprovados
     let novoNivel = null;
     const atual = (await pool.query("SELECT nivel_cefr FROM alunos WHERE id=$1", [alunoId])).rows[0]?.nivel_cefr;
     const seguinte = NIVEIS[NIVEIS.indexOf(atual) + 1];
@@ -175,7 +175,13 @@ export default function testesRouter(pool, { verificarProfessor, verificarAluno 
          LIMIT 1`,
         [alunoId, atual, MINIMO]
       );
-      if (!falta.rows.length) {
+      const areas = await pool.query(
+        `SELECT COUNT(DISTINCT LOWER(competencia))::int AS n FROM testes t
+         WHERE nivel=$1 AND LOWER(competencia) IN ('grammar','reading','translation')
+           AND EXISTS (SELECT 1 FROM perguntas q WHERE q.teste_id=t.id)`,
+        [atual]
+      );
+      if (!falta.rows.length && areas.rows[0].n === 3) {
         await pool.query("UPDATE alunos SET nivel_cefr=$1 WHERE id=$2", [seguinte, alunoId]);
         novoNivel = seguinte;
       }
