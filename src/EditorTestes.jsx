@@ -45,6 +45,7 @@ export default function EditorTestes({ token }) {
       await acao();
     } catch (e) {
       setMsg(e.message);
+      window.alert(e.message);
     } finally {
       setOcupado(false);
     }
@@ -88,6 +89,7 @@ export default function EditorTestes({ token }) {
       setTeste((t) => ({ ...t, id: resposta?.id ?? t.id }));
       await carregarLista();
       setMsg("Teste guardado.");
+      window.alert("Teste guardado");
     });
 
   const apagar = () => {
